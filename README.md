@@ -153,7 +153,7 @@ project2/
 
 ```bash
 git clone <url-del-repositorio>
-cd project2
+cd Sales Intelligence Platform
 ```
 
 ### 2. Backend (Python)
