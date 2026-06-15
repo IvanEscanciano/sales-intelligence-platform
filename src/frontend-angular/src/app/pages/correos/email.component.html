@@ -1,0 +1,272 @@
+<div class="dashboard-container">
+
+  <!-- ===== VISTA LISTA ===== -->
+  <div class="view-wrapper" *ngIf="viewMode === 'list'">
+    <header class="main-header">
+      <div class="tabs-container">
+        <button *ngFor="let tab of tabs"
+                [class.active]="tab.name === activeTab"
+                (click)="selectTab(tab)" class="tab-btn">
+          {{ tab.name }} <span class="tab-count" *ngIf="tab.count">{{ tab.count }}</span>
+        </button>
+      </div>
+      <div class="header-actions">
+        <button class="btn-filter-top">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filtros
+        </button>
+        <button class="btn-primary-action" (click)="changeView('compose')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Redactar correo
+        </button>
+      </div>
+    </header>
+
+    <section class="filters-bar">
+      <div class="search-field">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Buscar correos..." [(ngModel)]="searchQuery" (input)="onSearch()" />
+      </div>
+      <div class="selectors-group">
+        <div class="select-box"><label>Estado:</label><select><option>Todos</option></select></div>
+        <div class="select-box"><label>Periodo:</label><select><option>Últimos 30 días</option></select></div>
+      </div>
+    </section>
+
+    <div class="three-column-layout">
+
+      <!-- LISTA -->
+      <aside class="sidebar-list">
+        <div class="sort-info">Ordenar por: <strong>Más recientes</strong></div>
+        <div *ngIf="isLoading" class="text-muted" style="padding:16px">Cargando...</div>
+        <div class="email-card"
+             *ngFor="let item of emailsList"
+             [class.selected]="selectedEmail?.id === item.id"
+             (click)="selectEmail(item)">
+          <div class="card-header-row">
+            <div class="sender-group">
+              <span class="status-indicator-dot" [class.sent]="item.folder === 'sent'"></span>
+              <span class="sender-name">{{ item.from_address }}</span>
+            </div>
+            <span class="item-time">{{ formatFecha(item.created_at) }}</span>
+          </div>
+          <h4 class="item-subject">{{ item.subject }}</h4>
+          <p class="item-preview">{{ item.body | slice:0:80 }}...</p>
+          <div class="card-footer-row">
+            <span class="status-badge" [ngClass]="item.status">{{ getStatusLabel(item.status) }}</span>
+            <span class="star-icon" *ngIf="item.is_starred">★</span>
+          </div>
+        </div>
+        <div *ngIf="!isLoading && emailsList.length === 0" class="text-muted" style="padding:16px">
+          No hay correos.
+        </div>
+      </aside>
+
+      <!-- VISOR -->
+      <main class="content-viewer">
+        @if (selectedEmail) {
+          <div class="email-view-header">
+            <div class="title-area">
+              <h2>{{ selectedEmail.subject }}</h2>
+              <span class="status-badge enviado">{{ getStatusLabel(selectedEmail.status) }}</span>
+              <button class="star-action">{{ selectedEmail.is_starred ? '★' : '☆' }}</button>
+            </div>
+          </div>
+
+          <div class="metadata-card">
+            <div class="meta-line"><strong>De:</strong> <span>{{ selectedEmail.from_address }}</span></div>
+            <div class="meta-line"><strong>Para:</strong> <span>{{ selectedEmail.to_address }}</span></div>
+            @if (selectedEmail.cc_address) {
+              <div class="meta-line"><strong>CC:</strong> <span>{{ selectedEmail.cc_address }}</span></div>
+            }
+            <span class="meta-date">{{ formatFecha(selectedEmail.created_at) }}</span>
+          </div>
+
+          <!-- Renderiza HTML guardado con formato -->
+          <div class="email-body-content" [innerHTML]="selectedEmail.body"></div>
+
+          @if (selectedEmail.attachments && selectedEmail.attachments.length > 0) {
+            <div class="attachments-container">
+              <h5 class="attach-title">{{ selectedEmail.attachments.length }} archivo(s) adjunto(s)</h5>
+              <div class="attach-grid">
+                @for (file of selectedEmail.attachments; track file.id) {
+                  <div class="attach-box">
+                    <div class="file-icon">{{ file.file_type || 'FILE' }}</div>
+                    <div class="file-info">
+                      <span class="name">{{ file.file_name }}</span>
+                      <span class="size">{{ file.file_size }}</span>
+                    </div>
+                    <button class="btn-download-file">📥</button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="bottom-action-trigger-bar">
+            <button class="btn-outline-action" (click)="changeView('compose')">↩ Responder</button>
+            <button class="btn-outline-action" (click)="changeView('compose')">➔ Reenviar</button>
+          </div>
+        } @else {
+          <div class="empty-viewport" style="padding:40px;text-align:center;color:#94a3b8">
+            Selecciona un correo para visualizar su contenido.
+          </div>
+        }
+      </main>
+
+      <!-- DETALLES -->
+      <aside class="sidebar-details">
+        @if (selectedEmail) {
+          <div class="section-panel">
+            <h3>Detalles</h3>
+            <div class="detail-row">
+              <span class="lbl">Estado</span>
+              <span class="val badge-status-open">{{ getStatusLabel(selectedEmail.status) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="lbl">Carpeta</span>
+              <span class="val">{{ getFolderLabel(selectedEmail.folder) }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="lbl">Compartido</span>
+              <span class="val">{{ selectedEmail.is_shared ? 'Sí' : 'No' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="lbl">Enviado por</span>
+              <span class="val">{{ selectedEmail.sent_by || '—' }}</span>
+            </div>
+            @if (selectedEmail.tags && selectedEmail.tags.length > 0) {
+              <div class="detail-row block">
+                <span class="lbl">Etiquetas</span>
+                <div class="tags-flex">
+                  @for (tag of selectedEmail.tags; track tag) {
+                    <span class="tag purple">{{ tag }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <hr class="panel-divider">
+
+          <div class="section-panel">
+            <h3>Actividad</h3>
+            <div class="activity-timeline">
+              <div class="timeline-item done">
+                <div class="tl-icon">✓</div>
+                <div class="tl-content">
+                  <strong>{{ getStatusLabel(selectedEmail.status) }}</strong>
+                  <p>{{ formatFecha(selectedEmail.created_at) }}</p>
+                </div>
+              </div>
+              @if (selectedEmail.read_at) {
+                <div class="timeline-item done">
+                  <div class="tl-icon">👁</div>
+                  <div class="tl-content">
+                    <strong>Abierto</strong>
+                    <p>{{ formatFecha(selectedEmail.read_at) }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </aside>
+
+    </div>
+  </div>
+
+
+  <!-- ===== VISTA REDACTAR ===== -->
+  <div class="view-wrapper compose-view" *ngIf="viewMode === 'compose'">
+    <header class="compose-header">
+      <div class="back-nav-group">
+        <button class="btn-back-arrow" (click)="changeView('list')">← Volver al listado</button>
+        <h2>{{ composeData.subject || 'Nuevo correo' }}</h2>
+      </div>
+    </header>
+
+    <div class="compose-layout-grid">
+      <div class="compose-main-area">
+
+        <!-- CAMPOS CABECERA -->
+        <div class="compose-fields-card">
+          <div class="compose-field-row">
+            <span class="compose-field-label">Para</span>
+            <input type="text" [(ngModel)]="composeData.to" placeholder="destinatario@email.com" class="compose-field-input" />
+          </div>
+          <div class="compose-field-divider"></div>
+          <div class="compose-field-row">
+            <span class="compose-field-label">CC</span>
+            <input type="text" [(ngModel)]="composeData.cc" placeholder="cc@email.com (opcional)" class="compose-field-input" />
+          </div>
+          <div class="compose-field-divider"></div>
+          <div class="compose-field-row">
+            <span class="compose-field-label">Asunto</span>
+            <input type="text" [(ngModel)]="composeData.subject" placeholder="Escribe el asunto..." class="compose-field-input compose-subject-input" />
+          </div>
+        </div>
+
+        <!-- ÁREA REDACCIÓN -->
+        <div class="compose-body-card">
+
+          <!-- TOOLBAR FORMATO -->
+          <div class="compose-format-toolbar">
+            <button class="toolbar-fmt-btn" (click)="formatText('bold')" title="Negrita"><strong>B</strong></button>
+            <button class="toolbar-fmt-btn" (click)="formatText('italic')" title="Cursiva"><em>I</em></button>
+            <button class="toolbar-fmt-btn" (click)="formatText('underline')" title="Subrayado"><u>U</u></button>
+            <span class="toolbar-divider"></span>
+            <button class="toolbar-fmt-btn" (click)="formatText('insertUnorderedList')" title="Lista">≡</button>
+            <button class="toolbar-fmt-btn" (click)="formatText('insertOrderedList')" title="Lista numerada">1.</button>
+            <span class="toolbar-divider"></span>
+            <select class="toolbar-select" (change)="formatBlock($event)">
+              <option value="p">Normal</option>
+              <option value="h1">Título 1</option>
+              <option value="h2">Título 2</option>
+              <option value="h3">Título 3</option>
+            </select>
+          </div>
+
+          <!-- EDITOR CONTENTEDITABLE -->
+          <div #editorRef
+               class="compose-editor"
+               contenteditable="true"
+               (input)="onEditorInput()"
+               data-placeholder="Escribe tu mensaje aquí...">
+          </div>
+
+          <!-- BARRA INFERIOR -->
+          <div class="compose-toolbar">
+            <div class="compose-toolbar-left">
+              <button class="toolbar-fmt-btn" title="Adjuntar">📎</button>
+            </div>
+            <div class="compose-toolbar-right">
+              <button class="btn-compose-cancel" (click)="changeView('list')">Cancelar</button>
+              <button class="btn-compose-send" (click)="sendEmail()" [disabled]="isSending">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                {{ isSending ? 'Enviando...' : 'Enviar' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PANEL LATERAL -->
+      <aside class="sidebar-details content-right">
+        <div class="section-panel">
+          <h3>Detalles del correo</h3>
+          <div class="detail-row">
+            <span class="lbl">Desde</span>
+            <span class="val">info@salesintelligenceplatform.es</span>
+          </div>
+          <div class="detail-row">
+            <span class="lbl">Carpeta</span>
+            <span class="val">Enviados</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,407 @@
+<div class="config-container" (click)="cerrarMenus()">
+
+  <!-- IDIOMA -->
+  <div class="config-card inline-section">
+    <div class="section-left">
+      <div class="icon-wrapper blue-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+      </div>
+      <div class="section-info">
+        <h3>{{ t('idioma') }}</h3>
+        <p>{{ t('idioma_desc') }}</p>
+      </div>
+    </div>
+    <div class="section-right">
+      <select class="select-custom" [(ngModel)]="idiomaActual" (change)="cambiarIdioma(idiomaActual)">
+        <option value="es">Español (ES)</option>
+        <option value="en">English (EN)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ROLES Y PERMISOS -->
+  <div class="config-card table-card">
+    <div class="table-header-row">
+      <div class="section-left">
+        <div class="icon-wrapper purple-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="section-info">
+          <h3>{{ t('roles') }}</h3>
+          <p>{{ t('roles_desc') }}</p>
+        </div>
+      </div>
+      <button class="btn-add-role" type="button" (click)="abrirAddRole(); $event.stopPropagation()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <line x1="19" y1="8" x2="19" y2="14"/>
+          <line x1="16" y1="11" x2="22" y2="11"/>
+        </svg>
+        {{ t('añadir_rol') }}
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="roles-table">
+        <thead>
+          <tr>
+            <th>{{ t('rol') }}</th>
+            <th>{{ t('descripcion') }}</th>
+            <th class="text-right">{{ t('usuarios') }}</th>
+            <th class="text-center"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let rol of roles">
+            <td class="font-medium">{{ getRolLabel(rol.name) }}</td>
+            <td class="text-muted">{{ t(rol.descKey) || rol.descKey }}</td>
+            <td class="text-right font-medium">{{ rol.count }}</td>
+            <td class="text-center" style="position:relative">
+              <button class="btn-actions" (click)="abrirMenuRol(rol, $event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>
+                </svg>
+              </button>
+              <div class="rol-dropdown-menu" *ngIf="rol.showMenu" (click)="$event.stopPropagation()">
+                <button class="rol-menu-item" (click)="editarRol(rol, $event)">✏️ {{ idiomaActual === 'es' ? 'Editar' : 'Edit' }}</button>
+                <button class="rol-menu-item text-danger" (click)="eliminarRol(rol, $event)">🗑️ {{ idiomaActual === 'es' ? 'Eliminar' : 'Delete' }}</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (isAdmin) {
+    <div class="config-card table-card">
+      <div class="table-header-row">
+        <div class="section-left">
+          <div class="icon-wrapper blue-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="8.5" cy="7" r="4"/>
+              <path d="M20 8v6"/>
+              <path d="M23 11h-6"/>
+            </svg>
+          </div>
+          <div class="section-info">
+            <h3>Usuarios</h3>
+            <p>Crea usuarios y asigna roles del panel comercial.</p>
+          </div>
+        </div>
+        <button class="btn-add-role" type="button" (click)="abrirAddUser(); $event.stopPropagation()">
+          Anadir usuario
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="roles-table users-table">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Email</th>
+              <th>Telefono</th>
+              <th>Rol</th>
+              <th class="text-center">Estado</th>
+              <th class="text-center"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (usersLoading) {
+              <tr>
+                <td colspan="6" class="text-muted">Cargando usuarios...</td>
+              </tr>
+            } @else {
+              @for (user of users; track user.id) {
+                <tr [class.user-row-inactive]="user.is_active === false">
+                  <td class="font-medium">{{ getManagedUserName(user) }}</td>
+                  <td class="text-muted">{{ user.email }}</td>
+                  <td class="text-muted">{{ user.phone || '-' }}</td>
+                  <td>
+                    <select class="role-select-inline" [(ngModel)]="user.role" (change)="actualizarUsuarioRol(user)">
+                      <option value="admin">Administrador</option>
+                      <option value="manager">Comercial</option>
+                      <option value="readonly">Solo lectura</option>
+                    </select>
+                  </td>
+                  <td class="text-center">
+                    <span class="user-status" [class.active]="user.is_active !== false">
+                      {{ user.is_active === false ? 'Inactivo' : 'Activo' }}
+                    </span>
+                  </td>
+                  <td class="text-center user-actions-cell">
+                    <button class="btn-user-action btn-edit-user" type="button" title="Editar" (click)="editarUsuario(user); $event.stopPropagation()">
+                      ✏️
+                    </button>
+                    <button class="btn-user-action"
+                      [class.btn-activate-user]="user.is_active === false"
+                      [class.btn-deactivate-user]="user.is_active !== false"
+                      type="button"
+                      [title]="user.is_active === false ? 'Activar' : 'Desactivar'"
+                      (click)="toggleActivarUsuario(user); $event.stopPropagation()">
+                      {{ user.is_active === false ? '✅' : '⏸️' }}
+                    </button>
+                    <button class="btn-user-action btn-delete-user" type="button" title="Eliminar" (click)="eliminarUsuario(user); $event.stopPropagation()">
+                      🗑️
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="text-muted">No hay usuarios registrados.</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- SEGURIDAD -->
+  <div class="config-card security-card">
+    <div class="card-section-header">
+      <div class="icon-wrapper green-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div class="section-info">
+        <h3>{{ t('seguridad') }}</h3>
+        <p>{{ t('seguridad_desc') }}</p>
+      </div>
+    </div>
+
+    <div class="action-row clickable" (click)="abrirCambiarPass()">
+      <div class="action-left">
+        <div class="icon-action-spacer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div class="action-text">
+          <h4>{{ t('cambiar_pass') }}</h4>
+          <p>{{ t('cambiar_pass_desc') }}</p>
+        </div>
+      </div>
+      <div class="action-right-arrow">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="action-row zone-danger">
+      <div class="action-left">
+        <div class="icon-action-spacer red-icon-text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </div>
+        <div class="action-text">
+          <h4>{{ t('eliminar_cuenta') }}</h4>
+          <p>{{ t('eliminar_cuenta_desc') }}</p>
+        </div>
+      </div>
+      <button class="btn-danger" type="button" (click)="abrirEliminarCuenta(); $event.stopPropagation()">
+        {{ t('eliminar_cuenta') }}
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MODAL AÑADIR ROL ===== -->
+@if (showAddRoleModal) {
+  <div class="modal-backdrop" (click)="showAddRoleModal = false">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ t('añadir_rol') }}</h3>
+        <button class="modal-close" (click)="showAddRoleModal = false">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>{{ t('rol') }}</label>
+        <input type="text" [(ngModel)]="nuevoRol.name" placeholder="ej. supervisor" class="modal-input" />
+        <label style="margin-top:12px">{{ t('descripcion') }}</label>
+        <input type="text" [(ngModel)]="nuevoRol.descripcion" placeholder="Describe el rol..." class="modal-input" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="showAddRoleModal = false">
+          {{ idiomaActual === 'es' ? 'Cancelar' : 'Cancel' }}
+        </button>
+        <button class="btn-confirm-modal" (click)="guardarNuevoRol()" [disabled]="!nuevoRol.name.trim()">
+          {{ idiomaActual === 'es' ? 'Guardar' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===== MODAL EDITAR ROL ===== -->
+@if (showEditRoleModal) {
+  <div class="modal-backdrop" (click)="cancelEditRole()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ idiomaActual === 'es' ? 'Editar rol' : 'Edit role' }}</h3>
+        <button class="modal-close" (click)="cancelEditRole()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>{{ t('rol') }}</label>
+        <input type="text" [(ngModel)]="rolEditValues.name" class="modal-input" />
+        <label style="margin-top:12px">{{ t('descripcion') }}</label>
+        <input type="text" [(ngModel)]="rolEditValues.descripcion" placeholder="Describe el rol..." class="modal-input" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="cancelEditRole()">
+          {{ idiomaActual === 'es' ? 'Cancelar' : 'Cancel' }}
+        </button>
+        <button class="btn-confirm-modal" (click)="guardarRolEditado()" [disabled]="!rolEditValues.name.trim()">
+          {{ idiomaActual === 'es' ? 'Guardar' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===== MODAL EDITAR USUARIO ===== -->
+@if (showEditUserModal) {
+  <div class="modal-backdrop">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ idiomaActual === 'es' ? 'Editar usuario' : 'Edit user' }}</h3>
+        <button class="modal-close" type="button" (click)="cancelEditUser()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Nombre</label>
+        <input type="text" [(ngModel)]="editUserValues.name" class="modal-input" />
+        <label style="margin-top:12px">Apellidos</label>
+        <input type="text" [(ngModel)]="editUserValues.surname" class="modal-input" />
+        <label style="margin-top:12px">Email</label>
+        <input type="email" [(ngModel)]="editUserValues.email" class="modal-input" />
+        <label style="margin-top:12px">Telefono</label>
+        <input type="text" [(ngModel)]="editUserValues.phone" class="modal-input" />
+        <label style="margin-top:12px">Rol</label>
+        <select [(ngModel)]="editUserValues.role" class="modal-input">
+          <option value="admin">Administrador</option>
+          <option value="manager">Comercial</option>
+          <option value="readonly">Solo lectura</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" type="button" (click)="cancelEditUser()">Cancelar</button>
+        <button class="btn-confirm-modal" type="button" (click)="guardarEditarUsuario()" [disabled]="userSaving">
+          {{ userSaving ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===== MODAL AÑADIR USUARIO ===== -->
+@if (showAddUserModal) {
+  <div class="modal-backdrop">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Anadir usuario</h3>
+        <button class="modal-close" type="button" (click)="showAddUserModal = false">x</button>
+      </div>
+      <div class="modal-body">
+        <label>Nombre</label>
+        <input type="text" [(ngModel)]="newUser.name" class="modal-input" autocomplete="off" />
+        <label style="margin-top:12px">Apellidos</label>
+        <input type="text" [(ngModel)]="newUser.surname" class="modal-input" autocomplete="off" />
+        <label style="margin-top:12px">Email</label>
+        <input type="email" [(ngModel)]="newUser.email" class="modal-input" autocomplete="off" />
+        <label style="margin-top:12px">Telefono</label>
+        <input type="text" [(ngModel)]="newUser.phone" class="modal-input" autocomplete="off" />
+        <label style="margin-top:12px">Rol</label>
+        <select [(ngModel)]="newUser.role" class="modal-input">
+          <option value="admin">Administrador</option>
+          <option value="manager">Comercial</option>
+          <option value="readonly">Solo lectura</option>
+        </select>
+        <label style="margin-top:12px">Contrasena inicial</label>
+        <input type="password" [(ngModel)]="newUser.password" class="modal-input" autocomplete="new-password" />
+        <small class="modal-hint">La contrasena debe tener un minimo de 8 caracteres.</small>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" type="button" (click)="showAddUserModal = false">Cancelar</button>
+        <button class="btn-confirm-modal" type="button" (click)="crearUsuario()" [disabled]="userSaving">
+          {{ userSaving ? 'Creando...' : 'Crear usuario' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showPassModal) {
+  <div class="modal-backdrop" (click)="showPassModal = false">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ t('cambiar_pass') }}</h3>
+        <button class="modal-close" (click)="showPassModal = false">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>{{ idiomaActual === 'es' ? 'Contraseña actual' : 'Current password' }}</label>
+        <input type="password" [(ngModel)]="passData.antigua" class="modal-input" />
+        <label style="margin-top:12px">{{ idiomaActual === 'es' ? 'Nueva contraseña' : 'New password' }}</label>
+        <input type="password" [(ngModel)]="passData.nueva" class="modal-input" />
+        <label style="margin-top:12px">{{ idiomaActual === 'es' ? 'Confirmar nueva contraseña' : 'Confirm new password' }}</label>
+        <input type="password" [(ngModel)]="passData.confirmar" class="modal-input" (keydown.enter)="cambiarPassword()" />
+        <p class="modal-error" *ngIf="passError">{{ passError }}</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="showPassModal = false">
+          {{ idiomaActual === 'es' ? 'Cancelar' : 'Cancel' }}
+        </button>
+        <button class="btn-confirm-modal" (click)="cambiarPassword()" [disabled]="passSaving">
+          {{ passSaving ? (idiomaActual === 'es' ? 'Guardando...' : 'Saving...') : (idiomaActual === 'es' ? 'Actualizar' : 'Update') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ===== MODAL ELIMINAR CUENTA ===== -->
+@if (showDeleteModal) {
+  <div class="modal-backdrop" (click)="showDeleteModal = false">
+    <div class="modal-box modal-danger" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ t('eliminar_cuenta') }}</h3>
+        <button class="modal-close" (click)="showDeleteModal = false">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-warning-text">
+          {{ idiomaActual === 'es'
+            ? 'Esta acción eliminará tu cuenta permanentemente. No se puede deshacer.'
+            : 'This action will permanently delete your account. It cannot be undone.' }}
+        </p>
+        <label style="margin-top:12px">
+          {{ idiomaActual === 'es' ? 'Escribe ELIMINAR para confirmar:' : 'Type DELETE to confirm:' }}
+        </label>
+        <input type="text" [(ngModel)]="deleteConfirmText" class="modal-input modal-input-danger" placeholder="ELIMINAR" />
+        <p class="modal-error" *ngIf="deleteError">{{ deleteError }}</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="showDeleteModal = false">
+          {{ idiomaActual === 'es' ? 'Cancelar' : 'Cancel' }}
+        </button>
+        <button class="btn-danger-modal" (click)="eliminarCuenta()" [disabled]="deleting">
+          {{ deleting ? '...' : t('eliminar_cuenta') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,136 @@
+@if (lead) {
+
+  @if (conversations === null) {
+    <div style="padding: 60px; text-align: center; color: #64748b;">
+      <p style="font-size:14px; font-weight: 500;">Cargando historial de conversación...</p>
+    </div>
+  } 
+  
+  @else if (conversations.length > 0) {
+    @for (conv of conversations; track conv.id) {
+      <div class="conversacion-layout">
+        
+        <div class="chat-timeline-column bg-white">
+          <div class="column-header">
+            <h2>Historial de conversación</h2>
+            <span class="info-link">
+              Ver información detectada 
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </span>
+          </div>
+
+          <div class="timeline-container">
+            @if (conv.messages && conv.messages.length > 0) {
+              @for (msg of conv.messages; track msg.id) {
+                
+                <div class="chat-message-row" [ngClass]="msg.sender_role === 'user' ? 'user-row' : 'bot-row'">
+                  
+                  <div class="message-avatar" [ngClass]="msg.sender_role === 'user' ? 'avatar-user' : 'avatar-bot'">
+                    @if (msg.sender_role === 'user') {
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    } @else {
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M12 2v4"/><path d="M4 5h16"/></svg>
+                    }
+                  </div>
+
+                  <div class="message-content-wrapper">
+                    <div class="message-meta">
+                      <span class="sender-name">
+                        {{ msg.sender_role === 'user' ? (lead.display_name || 'Usuario') : 'Chatbot' }}
+                      </span>
+                      <span class="message-time">
+                        {{ msg.created_at | date:'dd/MM/yyyy HH:mm' }}
+                      </span>
+                    </div>
+                    <div class="message-bubble">
+                      {{ msg.content }}
+                    </div>
+                  </div>
+
+                </div>
+
+              }
+            } @else {
+              <div class="empty-chat-state" style="padding: 40px; text-align: center; color: #64748b;">
+                <p>Esta conversación no tiene mensajes almacenados.</p>
+              </div>
+            }
+          </div>
+ 
+          <div class="timeline-footer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="blue" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Conversación generada por el chatbot. Sesión ID-{{ conv.id?.toString()?.slice(0,5) || '0000' }}. Solo lectura.</span>
+          </div>
+        </div>
+
+        <div class="sidebar-info-column">
+          
+          <div class="side-card bg-white">
+            <h3>Resumen de la conversación</h3>
+            <ul class="side-info-list">
+              <li>
+                <div class="bullet-icon icon-blue-light">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </div>
+                <p><strong>Total mensajes:</strong> {{ conv.total_messages || 0 }} procesados</p>
+              </li>
+              <li>
+                <div class="bullet-icon icon-blue-light">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </div>
+                <p><strong>Análisis Ejecutivo:</strong> {{ conv.summary || 'Sin resumen generado para esta conversación.' }}</p>
+              </li>
+              <li>
+                <div class="bullet-icon icon-blue-light">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <p><strong>Email del Lead:</strong> {{ lead.email || 'No proporcionado' }}</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="side-card bg-white">
+            <h3>Información detectada</h3>
+            <ul class="detected-list">
+              <li>
+                <span class="detect-check">✓</span>
+                <span class="detect-label">Curso de interés:</span>
+                <span class="detect-val course-detect-list">
+                  @for (course of getCursoValues(lead); track course) {
+                    <span class="curso-badge" [ngClass]="getCursoBadge(course)">
+                      {{ getCursoLabel(course) }}
+                    </span>
+                  }
+                </span>
+              </li>
+              <li>
+                <span class="detect-check">✓</span>
+                <span class="detect-label">Ciudad origen:</span>
+                <span class="detect-val">{{ lead.city || 'No registrada' }}</span>
+              </li>
+              <li>
+                <span class="detect-check">✓</span>
+                <span class="detect-label">Nivel de interés:</span>
+                <span class="detect-val" style="color: #ea580c; font-weight: 600;">Alto</span>
+              </li>
+              <li>
+                <span class="detect-check">✓</span>
+                <span class="detect-label">Último contacto:</span>
+                <span class="detect-val">{{ conv.started_at | date:'dd/MM/yyyy' }}</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    }
+  } 
+  
+  @else {
+    <div class="empty-state-container" style="padding: 60px; text-align: center; background: #fff; border-radius:12px; border: 1px solid #eef2f6; margin-top:20px;">
+      <p class="empty-title" style="font-size:16px; font-weight:600; color:#1e293b; margin-bottom:4px;">No hay historial de chat</p>
+      <p class="empty-subtitle" style="font-size:14px; color:#64748b;">Este lead aún no tiene conversaciones registradas.</p>
+    </div>
+  }
+
+}

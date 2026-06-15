@@ -1,0 +1,371 @@
+@if (clientForm) {
+  <div class="datos-page-container" [formGroup]="clientForm">
+
+    <div class="main-form-card">
+      <div class="card-header">
+        <h2>Datos del cliente</h2>
+        @if (!isEditing) {
+          <button class="btn-edit" type="button" (click)="startEditing()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/>
+            </svg>
+            Editar datos
+          </button>
+        } @else {
+          <div class="edit-actions">
+            <button class="btn-cancel" type="button" (click)="cancelEditing()" [disabled]="isSaving">Cancelar</button>
+            <button class="btn-save" type="button" (click)="onSave()" [disabled]="isSaving || clientForm.invalid">
+              {{ isSaving ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (saveSuccess) {
+        <div class="save-success">Cambios guardados correctamente.</div>
+      }
+
+      @if (saveError) {
+        <div class="save-error">{{ saveError }}</div>
+      }
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre completo <span class="required">*</span></label>
+          <input type="text" formControlName="nombreCompleto">
+        </div>
+        <div class="form-group">
+          <label>Ciudad <span class="required">*</span></label>
+          <input type="text" formControlName="ciudad">
+        </div>
+        <div class="form-group phone-group">
+          <label>Telefono <span class="required">*</span></label>
+          <input type="text" formControlName="telefono">
+        </div>
+        <div class="form-group">
+          <label>Provincia</label>
+          <div class="select-wrapper">
+            <select formControlName="provincia">
+              <option value="">Seleccionar...</option>
+              <option>Alava</option><option>Albacete</option><option>Alicante</option><option>Almeria</option>
+              <option>Asturias</option><option>Avila</option><option>Badajoz</option><option>Barcelona</option>
+              <option>Burgos</option><option>Caceres</option><option>Cadiz</option><option>Cantabria</option>
+              <option>Castellon</option><option>Ciudad Real</option><option>Cordoba</option><option>La Coruna</option>
+              <option>Cuenca</option><option>Girona</option><option>Granada</option><option>Guadalajara</option>
+              <option>Guipuzcoa</option><option>Huelva</option><option>Huesca</option><option>Illes Balears</option>
+              <option>Jaen</option><option>Leon</option><option>Lleida</option><option>La Rioja</option>
+              <option>Lugo</option><option>Madrid</option><option>Malaga</option><option>Murcia</option>
+              <option>Navarra</option><option>Ourense</option><option>Palencia</option><option>Las Palmas</option>
+              <option>Pontevedra</option><option>Salamanca</option><option>Santa Cruz de Tenerife</option>
+              <option>Segovia</option><option>Sevilla</option><option>Soria</option><option>Tarragona</option>
+              <option>Teruel</option><option>Toledo</option><option>Valencia</option><option>Valladolid</option>
+              <option>Vizcaya</option><option>Zamora</option><option>Zaragoza</option>
+              <option>Ceuta</option><option>Melilla</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" formControlName="email">
+        </div>
+        <div class="form-group">
+          <label>Pais</label>
+          <div class="select-wrapper">
+            <select formControlName="pais">
+              <option value="Espana">Espana</option>
+              <option value="Alemania">Alemania</option>
+              <option value="Austria">Austria</option>
+              <option value="Belgica">Belgica</option>
+              <option value="Bulgaria">Bulgaria</option>
+              <option value="Chipre">Chipre</option>
+              <option value="Croacia">Croacia</option>
+              <option value="Dinamarca">Dinamarca</option>
+              <option value="Eslovaquia">Eslovaquia</option>
+              <option value="Eslovenia">Eslovenia</option>
+              <option value="Estonia">Estonia</option>
+              <option value="Finlandia">Finlandia</option>
+              <option value="Francia">Francia</option>
+              <option value="Grecia">Grecia</option>
+              <option value="Hungria">Hungria</option>
+              <option value="Irlanda">Irlanda</option>
+              <option value="Italia">Italia</option>
+              <option value="Letonia">Letonia</option>
+              <option value="Lituania">Lituania</option>
+              <option value="Luxemburgo">Luxemburgo</option>
+              <option value="Malta">Malta</option>
+              <option value="Paises Bajos">Paises Bajos</option>
+              <option value="Polonia">Polonia</option>
+              <option value="Portugal">Portugal</option>
+              <option value="Republica Checa">Republica Checa</option>
+              <option value="Rumania">Rumania</option>
+              <option value="Suecia">Suecia</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fecha de nacimiento</label>
+          <input type="text" placeholder="dd/mm/aaaa" formControlName="fechaNacimiento">
+        </div>
+        <div class="form-group">
+          <label>Idioma preferido</label>
+          <div class="select-wrapper">
+            <select formControlName="idiomaPreferido">
+              <option value="Espanol">Espanol</option>
+              <option value="Ingles">Ingles</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Documento de identidad</label>
+          <input type="text" formControlName="documentoIdentidad">
+        </div>
+        <div class="form-group">
+          <label>Mejor horario de contacto</label>
+          <div class="select-wrapper">
+            <select formControlName="horarioContacto">
+              <option value="Indiferente">Indiferente</option>
+              <option value="08:00">08:00</option>
+              <option value="09:00">09:00</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="12:00">12:00</option>
+              <option value="13:00">13:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+              <option value="16:00">16:00</option>
+              <option value="17:00">17:00</option>
+              <option value="18:00">18:00</option>
+              <option value="19:00">19:00</option>
+              <option value="20:00">20:00</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Direccion</label>
+          <input type="text" formControlName="direccion">
+        </div>
+        <div class="form-group">
+          <label>Metodo de contacto preferido</label>
+          <div class="select-wrapper">
+            <select formControlName="metodoContacto">
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Telefono">Telefono</option>
+              <option value="Email">Email</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Codigo postal</label>
+          <input type="text" formControlName="codigoPostal">
+        </div>
+      </div>
+
+      <p class="form-disclaimer">Los campos marcados con <span class="required">*</span> son obligatorios.</p>
+
+      <hr class="divider">
+      <div class="tags-section">
+        <h3>Etiquetas</h3>
+        <div class="tags-container">
+          @for (tag of tags; track tag; let idx = $index) {
+            <span class="badge-tag" [ngClass]="'tag-variant-' + (idx % 5)">
+              {{ tag }}
+              @if (isEditing) {
+                <button class="tag-remove" type="button" (click)="removeTag(idx)">x</button>
+              }
+            </span>
+          }
+          @if (isEditing) {
+            @if (showTagInput) {
+              <div class="tag-input-wrapper">
+                <input class="tag-input" type="text" [(ngModel)]="newTagInput" [ngModelOptions]="{standalone: true}"
+                  (keydown)="onTagKeyPress($event)" placeholder="Nombre etiqueta..." autofocus />
+                <button class="tag-input-confirm" type="button" (click)="addTag()">OK</button>
+                <button class="tag-input-cancel" type="button" (click)="showTagInput = false; newTagInput = ''">x</button>
+              </div>
+            } @else {
+              <button class="btn-add-tag" type="button" (click)="showTagInput = true">
+                <span>+</span> Anadir etiqueta
+              </button>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-cards-zone">
+      <div class="info-card">
+        <div class="card-title-row">
+          <h3>Consentimiento y proteccion de datos</h3>
+          <span class="status-badge" [ngClass]="lead?.gdpr_consent ? 'green' : 'red'">
+            {{ lead?.gdpr_consent ? 'Aceptado' : 'No aceptado' }}
+          </span>
+        </div>
+        <div class="info-block">
+          <label>Consentimiento RGPD</label>
+          <p>{{ lead?.gdpr_consent ? 'Aceptado el ' + (lead?.created_at | date:'dd/MM/yyyy HH:mm') : 'No registrado' }}</p>
+        </div>
+        <div class="info-block">
+          <label>Informacion comercial</label>
+          <p [className]="lead?.gdpr_consent ? 'text-green' : 'text-muted'">
+            {{ lead?.gdpr_consent ? 'Aceptado' : 'No aceptado' }}
+          </p>
+        </div>
+        <div class="info-block">
+          <label>Cesion de datos a terceros</label>
+          @if (isEditing) {
+            <label class="side-check">
+              <input type="checkbox" formControlName="cesionTerceros" />
+              Aceptado
+            </label>
+          } @else {
+            <p class="text-muted">{{ lead?.metadata?.cesion_terceros ? 'Aceptado' : 'No aceptado' }}</p>
+          }
+        </div>
+        <button class="btn-document-link" type="button" (click)="openConsentModal()">Ver documento de consentimiento</button>
+      </div>
+
+      <div class="info-card">
+        <h3>Origen del contacto</h3>
+        <div class="data-inline-row">
+          <span class="label-muted">Origen</span>
+          <span class="value-dark">{{ lead?.metadata?.origin || lead?.metadata?.origen || 'Chatbot Web' }}</span>
+        </div>
+        <div class="data-inline-row">
+          <span class="label-muted">Campana / Fuente</span>
+          <span class="value-dark">{{ lead?.metadata?.campana || 'Landing SalesIntelligencePlatform' }}</span>
+        </div>
+        <div class="data-inline-row">
+          <span class="label-muted">UTM / Referencia</span>
+          <span class="value-dark text-break">{{ lead?.metadata?.utm_source || 'utm_source=chatbot' }}</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-title-row">
+          <h3>Observaciones</h3>
+          @if (!isEditing && !isEditingObs) {
+            <button class="btn-icon-action" type="button" (click)="startEditingObs()">Editar</button>
+          }
+        </div>
+        @if (isEditing || isEditingObs) {
+          <textarea class="side-textarea" formControlName="observaciones" placeholder="Anade observaciones comerciales"></textarea>
+          @if (isEditingObs && !isEditing) {
+            <div class="side-action-row">
+              <button class="btn-cancel" type="button" (click)="cancelEditingObs()" [disabled]="isSavingObs">Cancelar</button>
+              <button class="btn-save" type="button" (click)="saveObs()" [disabled]="isSavingObs">
+                {{ isSavingObs ? 'Guardando...' : 'Guardar' }}
+              </button>
+            </div>
+          }
+        } @else {
+          <p class="text-description">{{ lead?.metadata?.observaciones || 'Sin observaciones registradas.' }}</p>
+        }
+      </div>
+
+      <div class="info-card">
+        <div class="card-title-row">
+          <h3>Informacion adicional</h3>
+          @if (!isEditing && !isEditingInfo) {
+            <button class="btn-icon-action" type="button" (click)="startEditingInfo()">Editar</button>
+          }
+        </div>
+        @if (isEditing || isEditingInfo) {
+          <div class="side-edit-stack">
+            <label class="side-field">
+              Nivel de digitalizacion
+              <select class="side-select" formControlName="nivelDigitalizacion">
+                <option value="Alto">Alto</option>
+                <option value="Medio">Medio</option>
+                <option value="Bajo">Bajo</option>
+              </select>
+            </label>
+            <label class="side-check">
+              <input type="checkbox" formControlName="financiacion" />
+              Interes en financiacion
+            </label>
+            <label class="side-check">
+              <input type="checkbox" formControlName="becas" />
+              Solicitud de becas
+            </label>
+            <label class="side-field">
+              Situacion laboral
+              <input class="side-input" type="text" formControlName="situacionLaboral" placeholder="Estudiante, trabajador..." />
+            </label>
+          </div>
+          @if (isEditingInfo && !isEditing) {
+            <div class="side-action-row">
+              <button class="btn-cancel" type="button" (click)="cancelEditingInfo()" [disabled]="isSavingInfo">Cancelar</button>
+              <button class="btn-save" type="button" (click)="saveInfo()" [disabled]="isSavingInfo">
+                {{ isSavingInfo ? 'Guardando...' : 'Guardar' }}
+              </button>
+            </div>
+          }
+        } @else {
+          <div class="data-inline-row">
+            <span class="label-muted">Nivel de digitalizacion</span>
+            <span class="value-dark">{{ lead?.metadata?.nivel_digitalizacion || 'Alto' }}</span>
+          </div>
+          <div class="data-inline-row">
+            <span class="label-muted">Interes en financiacion</span>
+            <span class="value-dark">{{ lead?.metadata?.financiacion ? 'Si' : 'No' }}</span>
+          </div>
+          <div class="data-inline-row">
+            <span class="label-muted">Solicitud de becas</span>
+            <span class="value-dark">{{ lead?.metadata?.becas ? 'Si' : 'No' }}</span>
+          </div>
+          <div class="data-inline-row">
+            <span class="label-muted">Situacion laboral</span>
+            <span class="value-dark">{{ lead?.metadata?.situacion_laboral || 'No especificado' }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+@if (showConsentModal) {
+  <div class="consent-backdrop" (click)="closeConsentModal()">
+    <div class="consent-modal" (click)="$event.stopPropagation()">
+      <div class="consent-modal-header">
+        <div class="consent-modal-title">Documento de Consentimiento RGPD</div>
+        <button class="consent-modal-close" type="button" (click)="closeConsentModal()">x</button>
+      </div>
+      <div class="consent-doc-body">
+        <h2 class="consent-doc-h2">Declaracion de consentimiento informado</h2>
+        <p class="consent-doc-subtitle">Tratamiento de datos personales conforme al Reglamento (UE) 2016/679</p>
+        <div class="consent-data-grid">
+          <div class="consent-data-item">
+            <label>Nombre completo</label>
+            <strong>{{ lead?.display_name || 'No especificado' }}</strong>
+          </div>
+          <div class="consent-data-item">
+            <label>Correo electronico</label>
+            <strong>{{ lead?.email || 'No especificado' }}</strong>
+          </div>
+          <div class="consent-data-item">
+            <label>Fecha de consentimiento</label>
+            <strong>{{ lead?.created_at | date:'dd/MM/yyyy HH:mm' }}</strong>
+          </div>
+          <div class="consent-data-item">
+            <label>Estado</label>
+            <strong [class]="lead?.gdpr_consent ? 'val-green' : 'val-red'">
+              {{ lead?.gdpr_consent ? 'Aceptado' : 'No aceptado' }}
+            </strong>
+          </div>
+        </div>
+        <div class="consent-declaration">
+          <p>
+            El cliente declara haber sido informado/a sobre el tratamiento de sus datos personales
+            y sobre los fines de seguimiento comercial y comunicacion formativa.
+          </p>
+        </div>
+      </div>
+      <div class="consent-modal-footer">
+        <span class="consent-footer-note">Documento generado automaticamente por SalesIntelligencePlatform.</span>
+        <button class="btn-print" type="button" (click)="printConsent()">Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+}

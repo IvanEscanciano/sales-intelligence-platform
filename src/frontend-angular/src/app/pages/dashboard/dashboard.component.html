@@ -1,0 +1,235 @@
+<div class="dashboard-container">
+
+  <header class="dashboard-header">
+    <h1 class="title">{{ getGreeting() }}, {{ auth.currentUser?.name || 'usuario' }}!</h1>
+    <p class="subtitle">Aqui tienes el resumen global de la actividad comercial de todo el equipo.</p>
+  </header>
+
+  <div class="metrics-heading">
+    <div class="metrics-caption">Vision global del equipo</div>
+    <span class="metrics-scope">Todos los comerciales</span>
+  </div>
+  <section class="metrics-grid">
+    <div class="metric-card blue">
+      <div class="metric-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      </div>
+      <div class="metric-info">
+        <span class="metric-value">{{ leadStats?.ventas_nuevas || 0 }}</span>
+        <span class="metric-label">Clientes nuevos</span>
+        <span class="metric-trend" [class]="getDeltaClass(leadStats?.ventas_nuevas || 0, yesterday?.nuevas_ayer || 0)">
+          {{ getDelta(leadStats?.ventas_nuevas || 0, yesterday?.nuevas_ayer || 0) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="metric-card green">
+      <div class="metric-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+      </div>
+      <div class="metric-info">
+        <span class="metric-value">{{ leadStats?.ventas_progreso || 0 }}</span>
+        <span class="metric-label">Ventas en progreso</span>
+        <span class="metric-trend" [class]="getDeltaClass(leadStats?.ventas_progreso || 0, yesterday?.progreso_ayer || 0)">
+          {{ getDelta(leadStats?.ventas_progreso || 0, yesterday?.progreso_ayer || 0) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="metric-card teal">
+      <div class="metric-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      </div>
+      <div class="metric-info">
+        <span class="metric-value">{{ leadStats?.ventas_seguimiento || 0 }}</span>
+        <span class="metric-label">Ventas en seguimiento</span>
+        <span class="metric-trend" [class]="getDeltaClass(leadStats?.ventas_seguimiento || 0, yesterday?.seguimiento_ayer || 0)">
+          {{ getDelta(leadStats?.ventas_seguimiento || 0, yesterday?.seguimiento_ayer || 0) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="metric-card orange">
+      <div class="metric-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+      </div>
+      <div class="metric-info">
+        <span class="metric-value">{{ leadStats?.ventas_paralizadas || 0 }}</span>
+        <span class="metric-label">Ventas paralizadas</span>
+        <span class="metric-trend" [class]="getDeltaClass(yesterday?.paralizadas_ayer || 0, leadStats?.ventas_paralizadas || 0)">
+          {{ getDelta(leadStats?.ventas_paralizadas || 0, yesterday?.paralizadas_ayer || 0) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="metric-card purple">
+      <div class="metric-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <div class="metric-info">
+        <span class="metric-value">{{ leadStats?.ventas_realizadas || 0 }}</span>
+        <span class="metric-label">Ventas realizadas</span>
+        <span class="metric-trend" [class]="getDeltaClass(leadStats?.ventas_realizadas || 0, yesterday?.realizadas_ayer || 0)">
+          {{ getDelta(leadStats?.ventas_realizadas || 0, yesterday?.realizadas_ayer || 0) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="metric-card slate">
+      <div class="metric-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8h14v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8z"></path><line x1="10" y1="13" x2="14" y2="13"></line></svg>
+      </div>
+      <div class="metric-info">
+        <span class="metric-value">{{ leadStats?.ventas_finalizadas || 0 }}</span>
+        <span class="metric-label">Ventas finalizadas</span>
+        <span class="metric-trend" [class]="getDeltaClass(leadStats?.ventas_finalizadas || 0, yesterday?.finalizadas_ayer || 0)">
+          {{ getDelta(leadStats?.ventas_finalizadas || 0, yesterday?.finalizadas_ayer || 0) }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="main-content-grid">
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2>Actividad reciente</h2>
+      </div>
+
+      <div class="activity-list">
+        @for (item of activity; track $index) {
+          <div class="activity-item">
+            <div class="activity-avatar" [ngClass]="{
+              'orange-bg': getActivityLabel(item).toLowerCase().includes('chatbot'),
+              'green-bg': !getActivityLabel(item).toLowerCase().includes('chatbot') && $index % 3 === 0,
+              'blue-bg': !getActivityLabel(item).toLowerCase().includes('chatbot') && $index % 3 === 1,
+              'purple-bg': !getActivityLabel(item).toLowerCase().includes('chatbot') && $index % 3 === 2
+            }">
+              @if (getActivityLabel(item).toLowerCase().includes('chatbot')) {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              } @else {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              }
+            </div>
+
+            <div class="activity-details">
+              <p><strong>{{ getActivityLabel(item) }}</strong></p>
+              <small class="text-muted">
+                {{ item.last_message ? (item.last_message | slice:0:65) + (item.last_message.length > 65 ? '...' : '') : 'Sin mensaje' }}
+              </small>
+            </div>
+
+            <span class="activity-time">{{ getActivityTime(item) }}</span>
+          </div>
+        } @empty {
+          <p class="subtitle empty-panel-text">No hay mensajes ni actividad en el chat hoy.</p>
+        }
+      </div>
+    </div>
+
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2>Tu rendimiento general</h2>
+      </div>
+
+      <div class="performance-box">
+        <span class="perf-subtitle">Tus clientes y ventas asignadas, {{ auth.currentUser?.name || 'usuario' }}</span>
+
+        <div class="perf-list">
+          <div class="perf-item">
+            <div class="perf-left">
+              <svg class="icon-blue" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span>Clientes nuevos</span>
+            </div>
+            <strong class="perf-count">{{ myPerformance?.nuevas_asignadas || 0 }}</strong>
+          </div>
+
+          <div class="perf-item">
+            <div class="perf-left">
+              <svg class="icon-green" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+              <span>Ventas en progreso</span>
+            </div>
+            <strong class="perf-count">{{ myPerformance?.progreso_asignadas || 0 }}</strong>
+          </div>
+
+          <div class="perf-item">
+            <div class="perf-left">
+              <svg class="icon-teal" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>Ventas en seguimiento</span>
+            </div>
+            <strong class="perf-count">{{ myPerformance?.seguimiento_asignadas || 0 }}</strong>
+          </div>
+
+          <div class="perf-item">
+            <div class="perf-left">
+              <svg class="icon-orange" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              <span>Ventas paralizadas</span>
+            </div>
+            <strong class="perf-count">{{ myPerformance?.paralizadas_asignadas || 0 }}</strong>
+          </div>
+
+          <div class="perf-item">
+            <div class="perf-left">
+              <svg class="icon-purple" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Ventas realizadas</span>
+            </div>
+            <strong class="perf-count">{{ myPerformance?.realizadas_asignadas || 0 }}</strong>
+          </div>
+
+          <div class="perf-item">
+            <div class="perf-left">
+              <svg class="icon-slate" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M5 8h14v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8z"></path><line x1="10" y1="13" x2="14" y2="13"></line></svg>
+              <span>Ventas finalizadas</span>
+            </div>
+            <strong class="perf-count">{{ myPerformance?.finalizadas_asignadas || 0 }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quick-access-section">
+    <h2 class="section-title">Accesos rapidos</h2>
+    <div class="quick-access-grid">
+      <a class="shortcut-card" routerLink="/ventas">
+        <div class="shortcut-icon icon-green">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+        </div>
+        <strong>Mis ventas</strong>
+        <span>Ver mis ventas asignadas</span>
+      </a>
+
+      <a class="shortcut-card" routerLink="/mail">
+        <div class="shortcut-icon icon-purple">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        </div>
+        <strong>Correos</strong>
+        <span>Ir a bandeja de correos</span>
+      </a>
+
+      <a class="shortcut-card" routerLink="/stats">
+        <div class="shortcut-icon icon-lime">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        </div>
+        <strong>Estadisticas</strong>
+        <span>Ver informes</span>
+      </a>
+
+      <a class="shortcut-card" routerLink="/doc">
+        <div class="shortcut-icon icon-blue">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </div>
+        <strong>Documentacion</strong>
+        <span>Ver documentos</span>
+      </a>
+
+      <a class="shortcut-card" routerLink="/profile">
+        <div class="shortcut-icon icon-orange">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5z"></path><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15z"></path></svg>
+        </div>
+        <strong>Configuracion</strong>
+        <span>Ajustes de cuenta</span>
+      </a>
+    </div>
+  </section>
+
+</div>

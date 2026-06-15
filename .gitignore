@@ -1,0 +1,53 @@
+# ============================
+# PYTHON
+# ============================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+*.log
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+
+# Byte-compiled / optimized / DLL files
+*.so
+*.dll
+
+# ============================
+# NODE / JAVASCRIPT / REACT
+# ============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build output
+dist/
+build/
+
+# Vite
+.vite/
+
+# ============================
+# GENERAL
+# ============================
+.DS_Store
+Thumbs.db
+
+# Environment variables
+*.env
+*.env.local
+.env.*
+.env
+
+src/frontend-angular/node_modules/
+src/frontend-angular/dist/

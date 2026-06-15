@@ -1,0 +1,303 @@
+.alerts-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-family: 'Open Sans', system-ui, sans-serif;
+}
+
+.alerts-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.alerts-toolbar h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.alerts-toolbar p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.alerts-refresh {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  padding: 9px 14px;
+  font: 700 13px 'Open Sans', sans-serif;
+  cursor: pointer;
+}
+
+.alerts-refresh:hover {
+  border-color: #185FA5;
+  color: #185FA5;
+}
+
+.alerts-refresh:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.alerts-summary {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.summary-tile {
+  min-height: 70px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.summary-tile span {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.summary-tile small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+.summary-tile.danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.summary-tile.danger span {
+  color: #b91c1c;
+}
+
+.summary-tile.warning {
+  border-color: #fed7aa;
+  background: #fff7ed;
+}
+
+.summary-tile.warning span {
+  color: #c2410c;
+}
+
+.summary-tile.info {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.summary-tile.info span {
+  color: #185FA5;
+}
+
+.summary-tile.neutral span {
+  color: #334155;
+}
+
+.summary-tile.success {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.summary-tile.success span {
+  color: #15803d;
+}
+
+.alerts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.alert-card {
+  min-height: 320px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alert-card-danger {
+  border-color: #fecaca;
+}
+
+/* Tarjetas de TAREAS (vencidas / hoy / proximas): tono indigo para distinguirlas
+   de las tarjetas de CLIENTES (blancas), ya que son una modalidad distinta. */
+.alert-card-task {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+
+.alert-card-task .alert-card-header {
+  border-bottom-color: #c7d2fe;
+}
+
+.alert-card-task .alert-card-header span {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.alert-card-task .alert-row {
+  background: #fbfcff;
+  border-color: #e0e7ff;
+}
+
+/* Tarjetas de CLIENTES: tono teal, modalidad distinta a las tareas (indigo). */
+.alert-card-client {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.alert-card-client .alert-card-header {
+  border-bottom-color: #99f6e4;
+}
+
+.alert-card-client .alert-card-header span {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.alert-card-client .alert-row {
+  background: #fbffff;
+  border-color: #ccfbf1;
+}
+
+/* Comercial asignado a cada ticket (nombre + punto de color identificativo). */
+.alert-row-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.owner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.alert-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.alert-card-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.alert-card-header span {
+  min-width: 26px;
+  height: 24px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.alert-row {
+  width: 100%;
+  border: 1px solid #eef2f7;
+  border-radius: 8px;
+  background: #fff;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.alert-row:hover {
+  border-color: #185FA5;
+  background: #f8fbff;
+}
+
+.alert-row strong {
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.alert-row span {
+  font-size: 12px;
+  color: #475569;
+}
+
+.alert-row small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.alert-empty-text,
+.alerts-empty {
+  color: #64748b;
+  font-size: 13px;
+  padding: 14px 0;
+}
+
+.alerts-empty {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.alerts-error {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+@media (max-width: 1100px) {
+  .alerts-summary {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .alerts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .alerts-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .alerts-summary,
+  .alerts-grid {
+    grid-template-columns: 1fr;
+  }
+}

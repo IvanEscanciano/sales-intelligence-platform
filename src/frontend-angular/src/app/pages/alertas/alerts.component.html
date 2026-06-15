@@ -1,0 +1,229 @@
+<div class="alerts-page">
+  <div class="alerts-toolbar">
+    <div>
+      <h2>{{ t('title') }}</h2>
+      <p>{{ t('intro') }}</p>
+    </div>
+    <button class="alerts-refresh" type="button" (click)="loadAlerts()" [disabled]="loading">
+      {{ t('refresh') }}
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="alerts-empty">{{ t('loading') }}</div>
+  } @else if (error) {
+    <div class="alerts-empty alerts-error">{{ error }}</div>
+  } @else if (data) {
+    <section class="alerts-summary">
+      <button class="summary-tile danger" type="button">
+        <span>{{ data.summary.overdue_tasks || 0 }}</span>
+        <small>{{ t('overdue_tasks') }}</small>
+      </button>
+      <button class="summary-tile warning" type="button">
+        <span>{{ data.summary.today_tasks || 0 }}</span>
+        <small>{{ t('today_tasks') }}</small>
+      </button>
+      <button class="summary-tile info" type="button">
+        <span>{{ data.summary.upcoming_tasks || 0 }}</span>
+        <small>{{ t('next_7') }}</small>
+      </button>
+      <button class="summary-tile danger" type="button" (click)="openUnassigned()">
+        <span>{{ data.summary.unassigned_leads || 0 }}</span>
+        <small>{{ t('unassigned') }}</small>
+      </button>
+      <button class="summary-tile neutral" type="button">
+        <span>{{ data.summary.in_progress_leads || 0 }}</span>
+        <small>{{ t('assigned') }}</small>
+      </button>
+      <button class="summary-tile info" type="button">
+        <span>{{ data.summary.seguimiento_leads || 0 }}</span>
+        <small>{{ t('seguimiento') }}</small>
+      </button>
+      <button class="summary-tile warning" type="button">
+        <span>{{ data.summary.paused_leads || 0 }}</span>
+        <small>{{ t('paused') }}</small>
+      </button>
+      <button class="summary-tile success" type="button">
+        <span>{{ data.summary.converted_leads || 0 }}</span>
+        <small>{{ t('converted') }}</small>
+      </button>
+      <button class="summary-tile warning" type="button">
+        <span>{{ data.summary.stale_leads || 0 }}</span>
+        <small>{{ t('stale') }}</small>
+      </button>
+    </section>
+
+    <section class="alerts-grid">
+      <div class="alert-card alert-card-task">
+        <div class="alert-card-header">
+          <h3>{{ t('overdue_tasks') }}</h3>
+          <span>{{ data.overdue_tasks.length }}</span>
+        </div>
+        @for (task of data.overdue_tasks; track trackById($index, task)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(task)" (click)="openLead(task.lead_id, 'seguimiento')">
+            <strong>{{ task.title || t('task_fallback') }}</strong>
+            <span>{{ task.lead_name || t('client_fallback') }}</span>
+            <small>{{ formatFecha(task.scheduled_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(task)">
+              <span class="owner-dot" [style.background]="getOwnerColor(task)"></span>{{ getOwnerName(task) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_overdue') }}</p>
+        }
+      </div>
+
+      <div class="alert-card alert-card-task">
+        <div class="alert-card-header">
+          <h3>{{ t('today') }}</h3>
+          <span>{{ data.today_tasks.length }}</span>
+        </div>
+        @for (task of data.today_tasks; track trackById($index, task)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(task)" (click)="openLead(task.lead_id, 'seguimiento')">
+            <strong>{{ task.title || t('task_fallback') }}</strong>
+            <span>{{ task.lead_name || t('client_fallback') }}</span>
+            <small>{{ formatFecha(task.scheduled_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(task)">
+              <span class="owner-dot" [style.background]="getOwnerColor(task)"></span>{{ getOwnerName(task) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_today') }}</p>
+        }
+      </div>
+
+      <div class="alert-card alert-card-task">
+        <div class="alert-card-header">
+          <h3>{{ t('upcoming') }}</h3>
+          <span>{{ data.upcoming_tasks.length }}</span>
+        </div>
+        @for (task of data.upcoming_tasks; track trackById($index, task)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(task)" (click)="openLead(task.lead_id, 'seguimiento')">
+            <strong>{{ task.title || t('task_fallback') }}</strong>
+            <span>{{ task.lead_name || t('client_fallback') }}</span>
+            <small>{{ formatFecha(task.scheduled_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(task)">
+              <span class="owner-dot" [style.background]="getOwnerColor(task)"></span>{{ getOwnerName(task) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_upcoming') }}</p>
+        }
+      </div>
+
+      <div class="alert-card alert-card-client">
+        <div class="alert-card-header">
+          <h3>{{ t('new_unassigned') }}</h3>
+          <span>{{ data.unassigned_leads.length }}</span>
+        </div>
+        @for (lead of data.unassigned_leads; track trackById($index, lead)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(lead)" (click)="openLead(lead.id)">
+            <strong>{{ lead.display_name || t('no_name') }}</strong>
+            <span>{{ getCourseLabels(lead) }}</span>
+            <small>{{ t('created') }}: {{ formatFecha(lead.created_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(lead)">
+              <span class="owner-dot" [style.background]="getOwnerColor(lead)"></span>{{ getOwnerName(lead) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_unassigned') }}</p>
+        }
+      </div>
+
+      <div class="alert-card alert-card-client">
+        <div class="alert-card-header">
+          <h3>{{ t('in_gestion') }}</h3>
+          <span>{{ data.in_progress_leads.length }}</span>
+        </div>
+        @for (lead of data.in_progress_leads; track trackById($index, lead)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(lead)" (click)="openLead(lead.id)">
+            <strong>{{ lead.display_name || t('no_name') }}</strong>
+            <span>{{ getStatusLabel(lead.status) }} - {{ getCourseLabels(lead) }}</span>
+            <small>{{ t('last_activity') }}: {{ formatFecha(lead.last_activity_at || lead.updated_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(lead)">
+              <span class="owner-dot" [style.background]="getOwnerColor(lead)"></span>{{ getOwnerName(lead) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_assigned') }}</p>
+        }
+      </div>
+
+      <div class="alert-card alert-card-client">
+        <div class="alert-card-header">
+          <h3>{{ t('seguimiento_clients') }}</h3>
+          <span>{{ data.seguimiento_leads.length }}</span>
+        </div>
+        @for (lead of data.seguimiento_leads; track trackById($index, lead)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(lead)" (click)="openLead(lead.id, 'seguimiento')">
+            <strong>{{ lead.display_name || t('no_name') }}</strong>
+            <span>{{ getStatusLabel(lead.status) }} - {{ getCourseLabels(lead) }}</span>
+            <small>{{ t('last_activity') }}: {{ formatFecha(lead.last_activity_at || lead.updated_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(lead)">
+              <span class="owner-dot" [style.background]="getOwnerColor(lead)"></span>{{ getOwnerName(lead) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_seguimiento') }}</p>
+        }
+      </div>
+
+      <div class="alert-card alert-card-client">
+        <div class="alert-card-header">
+          <h3>{{ t('paused_clients') }}</h3>
+          <span>{{ data.paused_leads.length }}</span>
+        </div>
+        @for (lead of data.paused_leads; track trackById($index, lead)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(lead)" (click)="openLead(lead.id)">
+            <strong>{{ lead.display_name || t('no_name') }}</strong>
+            <span>{{ getStatusLabel(lead.status) }} - {{ getCourseLabels(lead) }}</span>
+            <small>{{ t('last_activity') }}: {{ formatFecha(lead.last_activity_at || lead.updated_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(lead)">
+              <span class="owner-dot" [style.background]="getOwnerColor(lead)"></span>{{ getOwnerName(lead) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_paused') }}</p>
+        }
+      </div>
+
+      <div class="alert-card alert-card-client">
+        <div class="alert-card-header">
+          <h3>{{ t('converted_clients') }}</h3>
+          <span>{{ data.converted_leads.length }}</span>
+        </div>
+        @for (lead of data.converted_leads; track trackById($index, lead)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(lead)" (click)="openLead(lead.id)">
+            <strong>{{ lead.display_name || t('no_name') }}</strong>
+            <span>{{ getStatusLabel(lead.status) }} - {{ getCourseLabels(lead) }}</span>
+            <small>{{ t('last_activity') }}: {{ formatFecha(lead.last_activity_at || lead.updated_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(lead)">
+              <span class="owner-dot" [style.background]="getOwnerColor(lead)"></span>{{ getOwnerName(lead) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_converted') }}</p>
+        }
+      </div>
+
+      <div class="alert-card alert-card-client">
+        <div class="alert-card-header">
+          <h3>{{ t('stale_48h') }}</h3>
+          <span>{{ data.stale_leads.length }}</span>
+        </div>
+        @for (lead of data.stale_leads; track trackById($index, lead)) {
+          <button class="alert-row" type="button" [style.borderLeft]="'3px solid ' + getOwnerColor(lead)" (click)="openLead(lead.id, 'seguimiento')">
+            <strong>{{ lead.display_name || t('no_name') }}</strong>
+            <span>{{ getStatusLabel(lead.status) }} - {{ getCourseLabels(lead) }}</span>
+            <small>{{ t('last_activity') }}: {{ formatFecha(lead.last_activity_at || lead.updated_at) }}</small>
+            <span class="alert-row-owner" [style.color]="getOwnerColor(lead)">
+              <span class="owner-dot" [style.background]="getOwnerColor(lead)"></span>{{ getOwnerName(lead) }}
+            </span>
+          </button>
+        } @empty {
+          <p class="alert-empty-text">{{ t('empty_stale') }}</p>
+        }
+      </div>
+    </section>
+  }
+</div>

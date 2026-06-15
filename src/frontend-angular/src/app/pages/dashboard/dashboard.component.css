@@ -1,0 +1,446 @@
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* --- Encabezado --- */
+.dashboard-header .title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+}
+.dashboard-header .subtitle {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Aclaración: las métricas superiores son globales del equipo, no personales */
+.metrics-caption {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin: -10px 0 -6px 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* --- Métricas Superior (Grid de 5 Columnas) --- */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.metric-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.metric-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.metric-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin: 2px 0 4px 0;
+}
+
+.metric-trend {
+  font-size: 11px;
+  font-weight: 600;
+}
+.metric-trend.up { color: #16a34a; }
+.metric-trend.down { color: #dc2626; }
+
+/* Variaciones cromáticas de métricas */
+.metric-card.blue .metric-icon { background: #eff6ff; color: #2563eb; }
+.metric-card.green .metric-icon { background: #f0fdf4; color: #16a34a; }
+.metric-card.orange .metric-icon { background: #fff7ed; color: #ea580c; }
+.metric-card.purple .metric-icon { background: #faf5ff; color: #9333ea; }
+.metric-card.lime .metric-icon { background: #f0fdf4; color: #15803d; }
+.metric-card.teal .metric-icon { background: #f0fdfa; color: #0d9488; }
+
+/* --- Layout central (2 columnas) --- */
+.main-content-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+}
+
+.content-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panel-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.btn-view-all {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+/* --- Columna 1: Actividad Reciente --- */
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.activity-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.activity-details {
+  flex: 1;
+}
+
+.activity-details p {
+  font-size: 13px;
+  margin: 0;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.activity-details small {
+  font-size: 11px;
+  color: #64748b;
+  display: block;
+  margin-top: 2px;
+}
+
+.activity-time {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Colores Avatares Actividad */
+.green-bg { background: #f0fdf4; color: #16a34a; }
+.blue-bg { background: #eff6ff; color: #2563eb; }
+.purple-bg { background: #faf5ff; color: #9333ea; }
+.orange-bg { background: #fff7ed; color: #ea580c; }
+.blue-dark-bg { background: #f0fdfa; color: #0d9488; }
+.lime-bg { background: #f0fdf4; color: #15803d; }
+
+/* --- Columna 2: Alertas --- */
+.alerts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alert-box {
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.alert-box:hover { transform: translateY(-1px); }
+
+.alert-icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alert-body {
+  flex: 1;
+}
+
+.alert-body h3 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 3px 0;
+}
+.alert-body p {
+  font-size: 11px;
+  margin: 0;
+}
+.text-regular { font-weight: 400; }
+
+.chevron-right { opacity: 0.7; }
+
+/* Variaciones de Alertas */
+.alert-red { background: #fef2f2; border: 1px solid #fee2e2; color: #991b1b; }
+.alert-red .alert-icon-circle { color: #dc2626; }
+.alert-red .chevron-right { color: #dc2626; }
+
+.alert-orange { background: #fff7ed; border: 1px solid #ffedd5; color: #9a3412; }
+.alert-orange .alert-icon-circle { color: #ea580c; }
+.alert-orange .chevron-right { color: #ea580c; }
+
+.alert-blue { background: #f0f9ff; border: 1px solid #e0f2fe; color: #075985; }
+.alert-blue .alert-icon-circle { color: #0284c7; }
+.alert-blue .chevron-right { color: #0284c7; }
+
+/* --- Columna 3: Rendimiento Semanal --- */
+.performance-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.perf-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.perf-date {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+  margin-bottom: 18px;
+}
+
+.perf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.perf-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 10px;
+}
+.perf-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.perf-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.perf-left span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.perf-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Colores iconos rendimiento */
+.icon-blue { color: #3b82f6; }
+.icon-green { color: #22c55e; }
+.icon-purple { color: #a855f7; }
+.icon-orange { color: #f97316; }
+.icon-lime { color: #16a34a; }
+.icon-teal { color: #0d9488; }
+
+/* --- Fila Inferior: Accesos Rápidos --- */
+.quick-access-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quick-access-section a {
+  text-decoration: none !important;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.empty-panel-text {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.shortcut-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.shortcut-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  border-color: #cbd5e1;
+}
+
+.shortcut-icon {
+  margin-bottom: 12px;
+}
+
+.shortcut-card strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.shortcut-card span {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.shortcut-card a{
+  text-decoration: none;
+}
+
+/* Colores de los iconos inferiores */
+.shortcut-icon.icon-green { color: #16a34a; }
+.shortcut-icon.icon-orange { color: #ea580c; }
+.shortcut-icon.icon-purple { color: #9333ea; }
+.shortcut-icon.icon-blue { color: #2563eb; }
+.shortcut-icon.icon-lime { color: #15803d; }
+
+.metrics-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -10px 0 -2px 0;
+}
+
+.metrics-caption {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.metrics-scope {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.metrics-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.metric-card {
+  min-height: 108px;
+}
+
+.metric-card.slate .metric-icon {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.perf-subtitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 18px;
+}
+
+.icon-slate {
+  color: #475569;
+}
+
+@media (max-width: 1180px) {
+  .main-content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 980px) {
+  .quick-access-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .metrics-heading {
+    flex-wrap: wrap;
+  }
+}

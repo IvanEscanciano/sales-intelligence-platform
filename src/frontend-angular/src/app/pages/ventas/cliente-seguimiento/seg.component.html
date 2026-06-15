@@ -1,0 +1,116 @@
+<div class="seg-dashboard-container">
+
+  <div class="seg-column grid-left-branch">
+    <div class="seg-card shadow-sm">
+      <div class="card-header-row">
+        <h3 class="card-section-title">Proximas acciones</h3>
+      </div>
+
+      <p class="text-muted card-helper-text" *ngIf="!mostrarFormulario">
+        Crea una nueva accion comercial. Se guardara en "Acciones a realizar".
+      </p>
+
+      <div *ngIf="mostrarFormulario" class="form-nuevo-seguimiento">
+        <p class="form-title">{{ editingFollowUpId ? 'Editar accion' : 'Nueva accion' }}</p>
+        <select [(ngModel)]="nuevoSeguimiento.type" class="select-filter-dropdown">
+          <option value="llamada">Llamada</option>
+          <option value="reunion">Reunion</option>
+          <option value="correo">Correo</option>
+          <option value="tarea">Tarea</option>
+          <option value="nota">Nota</option>
+        </select>
+        <input [(ngModel)]="nuevoSeguimiento.title" placeholder="Titulo" class="input-field" />
+        <input [(ngModel)]="nuevoSeguimiento.description" placeholder="Descripcion (opcional)" class="input-field" />
+        <input [(ngModel)]="nuevoSeguimiento.scheduled_at" type="datetime-local" class="input-field" />
+        <select [(ngModel)]="nuevoSeguimiento.priority" class="select-filter-dropdown">
+          <option value="baja">Baja</option>
+          <option value="normal">Normal</option>
+          <option value="alta">Alta</option>
+          <option value="urgente">Urgente</option>
+        </select>
+        <div class="form-actions-row">
+          <button class="btn-action-outline-add" type="button" (click)="crearSeguimiento()" [disabled]="savingFollowUp">
+            {{ savingFollowUp ? 'Guardando...' : 'Guardar' }}
+          </button>
+          <button class="btn-link-view-all" type="button" (click)="cancelarFormulario()">Cancelar</button>
+        </div>
+      </div>
+
+      <button *ngIf="!mostrarFormulario" class="btn-action-outline-add" type="button" (click)="abrirNuevoSeguimiento()">+ Crear nueva accion</button>
+    </div>
+
+    <div class="seg-card shadow-sm">
+      <div class="card-header-row">
+        <h3 class="card-section-title">Acciones a realizar</h3>
+      </div>
+
+      <div *ngIf="isLoading" class="text-muted">Cargando...</div>
+      <div *ngIf="error" class="text-muted">Error al cargar los seguimientos.</div>
+
+      <div class="action-list" *ngIf="!isLoading && !error">
+        <div *ngIf="followUpsPendientes.length === 0" class="text-muted">No hay acciones pendientes.</div>
+        <div class="action-item-row" *ngFor="let fu of followUpsPendientes">
+          <div class="action-icon-circle blue-bg">{{ getIcono(fu.type) }}</div>
+          <div class="action-main-info">
+            <p class="action-title-text">{{ fu.title }}</p>
+            <p class="action-subtitle-text">{{ fu.description }}</p>
+          </div>
+          <div class="action-time-badge text-right">
+            <span class="badge-day text-blue font-semibold">{{ formatFecha(fu.scheduled_at) }}</span>
+            <div class="row-actions">
+              <button class="btn-link-view-all" type="button" (click)="editarSeguimiento(fu)">Editar</button>
+              <button class="btn-link-view-all text-danger" type="button" (click)="eliminarSeguimiento(fu)">Borrar</button>
+              <button class="btn-link-view-all text-success" type="button" (click)="completarSeguimiento(fu.id)">Tarea realizada</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seg-column grid-center-branch">
+    <div class="seg-card shadow-sm">
+      <div class="card-header-row">
+        <h3 class="card-section-title">Historial de actividades</h3>
+        <select class="select-filter-dropdown">
+          <option>Todas las actividades</option>
+        </select>
+      </div>
+      <div class="activity-history-list">
+        <div *ngIf="followUps.length === 0" class="text-muted">Sin actividades registradas.</div>
+        <div class="history-item" *ngFor="let fu of followUps">
+          <div class="history-icon-wrapper">{{ getIcono(fu.type) }}</div>
+          <div class="history-details-content">
+            <p class="history-main-title">{{ fu.title }}</p>
+            <p class="history-sub-desc text-muted">{{ fu.description }}</p>
+          </div>
+          <div class="history-meta-right">
+            <p class="history-timestamp">{{ formatFecha(fu.scheduled_at) }}</p>
+            <p class="history-operator-name">{{ fu.assigned_to_name || 'Sistema' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seg-column grid-right-branch">
+    <div class="seg-card shadow-sm full-height-card">
+      <h3 class="card-section-title margin-bottom-lg">Timeline de seguimiento</h3>
+      <div class="vertical-timeline-track">
+        <div *ngIf="followUps.length === 0" class="text-muted">Sin eventos en el timeline.</div>
+        <div class="timeline-event-node" *ngFor="let fu of followUps">
+          <div class="timeline-left-time-column">
+            <p class="tl-day-text">{{ formatFecha(fu.scheduled_at) }}</p>
+          </div>
+          <div class="timeline-axis-point circle-blue">{{ getIcono(fu.type) }}</div>
+          <div class="timeline-content-bubble">
+            <h4 class="tl-node-title">{{ fu.title }}</h4>
+            <p class="tl-node-body-summary">{{ fu.description }}</p>
+            <p class="tl-node-sign">{{ fu.assigned_to_name || 'Sistema' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

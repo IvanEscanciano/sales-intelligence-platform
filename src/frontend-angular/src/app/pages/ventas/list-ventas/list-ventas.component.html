@@ -1,0 +1,463 @@
+<div class="leads-page">
+
+  <div class="status-tabs">
+    <button class="tab-btn" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+      Clientes activos <span class="tab-count">{{ activeLeadsCount }}</span>
+    </button>
+    <button class="tab-btn tab-new" [class.active]="activeTab === 'new'" (click)="setTab('new')">
+      Clientes nuevos <span class="tab-count">{{ countByStatus('new') }}</span>
+    </button>
+    <button class="tab-btn tab-progress" [class.active]="activeTab === 'in_progress'" (click)="setTab('in_progress')">
+      En progreso <span class="tab-count">{{ countByStatus('in_progress') }}</span>
+    </button>
+    <button class="tab-btn tab-follow" [class.active]="activeTab === 'hot'" (click)="setTab('hot')">
+      Seguimiento <span class="tab-count">{{ countByStatus('hot') }}</span>
+    </button>
+    <button class="tab-btn tab-stopped" [class.active]="activeTab === 'lost'" (click)="setTab('lost')">
+      Paralizadas <span class="tab-count">{{ countByStatus('lost') }}</span>
+    </button>
+    <button class="tab-btn tab-done" [class.active]="activeTab === 'converted'" (click)="setTab('converted')">
+      Realizadas <span class="tab-count">{{ countByStatus('converted') }}</span>
+    </button>
+    <button class="tab-btn tab-finalized" [class.active]="activeTab === 'finalized'" (click)="setTab('finalized')">
+      Finalizadas <span class="tab-count">{{ countByStatus('finalized') }}</span>
+    </button>
+
+    <div class="tabs-right">
+      <button class="btn-delete-selected" type="button" (click)="deleteSelectedLeads()" [disabled]="selectedIds.size === 0" [class.btn-delete-disabled]="selectedIds.size === 0">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        @if (selectedIds.size > 0) { Eliminar ({{ selectedIds.size }}) } @else { Eliminar }
+      </button>
+      <button class="btn-export" (click)="exportCSV()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar
+      </button>
+      <button class="btn-new-lead" type="button" (click)="openNewLead($event)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo cliente
+      </button>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>Comercial</label>
+      <select [(ngModel)]="filterComercial" (change)="applyFilters()">
+        <option value="">Todos</option>
+        <option value="__unassigned">Sin asignar</option>
+        @for (user of users; track user.id) {
+          <option [value]="user.id">{{ user.display_name }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Curso</label>
+      <select [(ngModel)]="filterCurso" (change)="applyFilters()">
+        <option value="">Todos</option>
+        <option value="dam">DAM</option>
+        <option value="administracion_finanzas">Administracion y Finanzas</option>
+        <option value="asistente_bucodental">Asistente Bucodental</option>
+        <option value="sin_curso">Sin curso</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Prioridad</label>
+      <select [(ngModel)]="filterPrioridad" (change)="applyFilters()">
+        <option value="">Todas</option>
+        <option value="high">Alta</option>
+        <option value="medium">Media</option>
+        <option value="low">Baja</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Estado</label>
+      <select [(ngModel)]="filterEstado" (change)="applyFilters()">
+        <option value="">Todos</option>
+        <option value="new">Cliente nuevo</option>
+        <option value="in_progress">En progreso</option>
+        <option value="hot">Seguimiento</option>
+        <option value="lost">Paralizada</option>
+        <option value="converted">Venta realizada</option>
+        <option value="finalized">Venta finalizada</option>
+      </select>
+    </div>
+
+    <div class="filter-group fecha-group">
+      <label>Fecha creacion</label>
+      <div class="fecha-range" [class.fecha-active]="hasFechaFilter()" (click)="toggleFechaPanel()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>{{ getFechaLabel() }}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      @if (showFechaPanel) {
+        <div class="fecha-panel">
+          <div class="fecha-panel-row">
+            <label>Desde</label>
+            <input type="date" [(ngModel)]="filterFechaDesde" />
+          </div>
+          <div class="fecha-panel-row">
+            <label>Hasta</label>
+            <input type="date" [(ngModel)]="filterFechaHasta" />
+          </div>
+          <div class="fecha-panel-actions">
+            <button class="fecha-btn-clear" (click)="filterFechaDesde=''; filterFechaHasta=''; applyFilters(); showFechaPanel=false">Limpiar</button>
+            <button class="fecha-btn-apply" (click)="applyFechaFilter()">Aplicar</button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <button class="btn-clear" (click)="clearFilters()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      Limpiar filtros
+    </button>
+
+    <button class="btn-advanced" [class.btn-advanced-active]="showAdvancedFilters || getActiveAdvancedCount() > 0" (click)="toggleAdvancedFilters()">
+      <svg width="14" height="24" viewBox="0 0 24 24" fill="none"><path d="M19.795 4.413 14.721 12.265a1.8 1.8 0 0 0-.287.987v4.787a1.21 1.21 0 0 1-.677 1.091l-3.663 1.826a.36.36 0 0 1-.528-.322v-7.382a1.8 1.8 0 0 0-.287-.987L4.205 4.413A.98.98 0 0 1 5.112 3h13.776a.98.98 0 0 1 .907 1.413Z" stroke="currentColor" stroke-width="1.5"/></svg>
+      Filtros avanzados
+      @if (getActiveAdvancedCount() > 0) {
+        <span class="advanced-count">{{ getActiveAdvancedCount() }}</span>
+      }
+    </button>
+  </div>
+
+  @if (showAdvancedFilters) {
+    <div class="advanced-panel">
+      <div class="advanced-grid">
+        <div class="adv-field">
+          <label>Nombre / Apellidos</label>
+          <input type="text" [(ngModel)]="filterNombre" (input)="applyFilters()" placeholder="Buscar por nombre..." />
+        </div>
+        <div class="adv-field">
+          <label>Email</label>
+          <input type="text" [(ngModel)]="filterEmail" (input)="applyFilters()" placeholder="Buscar por email..." />
+        </div>
+        <div class="adv-field">
+          <label>Ciudad</label>
+          <input type="text" [(ngModel)]="filterCiudad" (input)="applyFilters()" placeholder="Buscar por ciudad..." />
+        </div>
+        <div class="adv-field">
+          <label>Mensajes minimos</label>
+          <input type="number" [(ngModel)]="filterMinMensajes" (input)="applyFilters()" placeholder="0" min="0" />
+        </div>
+        <div class="adv-field">
+          <label>Mensajes maximos</label>
+          <input type="number" [(ngModel)]="filterMaxMensajes" (input)="applyFilters()" placeholder="999" min="0" />
+        </div>
+        <div class="adv-field">
+          <label>Consentimiento RGPD</label>
+          <select [(ngModel)]="filterGdpr" (change)="applyFilters()">
+            <option value="">Todos</option>
+            <option value="true">Consentido</option>
+            <option value="false">No consentido</option>
+          </select>
+        </div>
+      </div>
+      <div class="advanced-footer">
+        <span class="advanced-results">{{ filteredLeads.length }} resultados encontrados</span>
+        <button class="fecha-btn-clear" (click)="filterNombre=''; filterEmail=''; filterCiudad=''; filterMinMensajes=''; filterMaxMensajes=''; filterGdpr=''; applyFilters()">
+          Limpiar filtros avanzados
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="table-container" (click)="$event.stopPropagation()">
+    <table class="leads-table">
+      <thead>
+        <tr>
+          <th class="col-check"><input type="checkbox" [checked]="allPageSelected()" (change)="toggleAll($event)" /></th>
+          <th class="col-sortable" [class.sort-active]="sortField === 'cliente'" [class.sort-desc]="sortField === 'cliente' && !sortAsc" (click)="sortBy('cliente')">
+            Cliente
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </th>
+          <th class="col-sortable" [class.sort-active]="sortField === 'seguimiento'" [class.sort-desc]="sortField === 'seguimiento' && !sortAsc" (click)="sortBy('seguimiento')">
+            Seguimiento
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </th>
+          <th class="col-sortable" [class.sort-active]="sortField === 'curso'" [class.sort-desc]="sortField === 'curso' && !sortAsc" (click)="sortBy('curso')">
+            Curso interes
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </th>
+          <th class="col-sortable" [class.sort-active]="sortField === 'estado'" [class.sort-desc]="sortField === 'estado' && !sortAsc" (click)="sortBy('estado')">
+            Estado
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </th>
+          <th class="col-sortable" [class.sort-active]="sortField === 'prioridad'" [class.sort-desc]="sortField === 'prioridad' && !sortAsc" (click)="sortBy('prioridad')">
+            Prioridad
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </th>
+          <th class="col-sortable" [class.sort-active]="sortField === 'comercial'" [class.sort-desc]="sortField === 'comercial' && !sortAsc" (click)="sortBy('comercial')">
+            Comercial asignado
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </th>
+          <th class="col-sortable" [class.sort-active]="sortField === 'actividad'" [class.sort-desc]="sortField === 'actividad' && !sortAsc" (click)="sortBy('actividad')">
+            Ultima actividad
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </th>
+          <th class="col-sortable" [class.sort-active]="sortField === 'creacion'" [class.sort-desc]="sortField === 'creacion' && !sortAsc" (click)="sortBy('creacion')">
+            Fecha creacion
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (lead of paginatedLeads; track lead.id) {
+          <tr class="lead-row">
+            <td class="col-check">
+              <input type="checkbox" [checked]="isSelected(lead.id)" (change)="toggleSelect(lead.id); $event.stopPropagation()" />
+            </td>
+
+            <td class="col-cliente">
+              <button class="cliente-name-button" type="button" (click)="openLead(lead, $event)">
+                {{ lead.display_name || 'Sin nombre' }}
+              </button>
+              <span class="cliente-email">{{ lead.email || 'Sin email' }}</span>
+              <span class="cliente-phone">{{ lead.phone || '' }}</span>
+            </td>
+
+            <td class="col-seguimiento">
+              <button class="follow-chip" [ngClass]="getSeguimientoClass(lead)" type="button" (click)="openSeguimiento(lead, $event)">
+                <span>{{ getSeguimientoLabel(lead) }}</span>
+                <small>{{ getNextFollowUpLabel(lead) }}</small>
+              </button>
+            </td>
+
+            <td class="editable-cell">
+              @if (isEditing(lead, 'lead_type')) {
+                <div class="cell-editor" (click)="$event.stopPropagation()">
+                  <div class="course-check-list">
+                    <label class="course-check-option">
+                      <input type="checkbox" [checked]="isCourseSelected('dam')" (change)="toggleCourseSelection('dam', $event)" />
+                      <span>DAM</span>
+                    </label>
+                    <label class="course-check-option">
+                      <input type="checkbox" [checked]="isCourseSelected('administracion_finanzas')" (change)="toggleCourseSelection('administracion_finanzas', $event)" />
+                      <span>Administracion y Finanzas</span>
+                    </label>
+                    <label class="course-check-option">
+                      <input type="checkbox" [checked]="isCourseSelected('asistente_bucodental')" (change)="toggleCourseSelection('asistente_bucodental', $event)" />
+                      <span>Asistente Bucodental</span>
+                    </label>
+                  </div>
+                  <button class="cell-save" type="button" (click)="saveCell(lead, 'lead_type', $event)" [disabled]="isSaving(lead, 'lead_type')">OK</button>
+                  <button class="cell-cancel" type="button" (click)="cancelCellEdit($event)">X</button>
+                </div>
+              } @else {
+                <button class="cell-display" type="button" (click)="startCellEdit(lead, 'lead_type', $event)">
+                  <span class="curso-badges">
+                    @for (course of getCursoValues(lead); track course) {
+                      <span class="curso-badge" [ngClass]="getCursoBadge(course)">
+                        {{ getCursoLabel(course) }}
+                      </span>
+                    }
+                  </span>
+                </button>
+              }
+            </td>
+
+            <td class="editable-cell">
+              @if (isEditing(lead, 'status')) {
+                <div class="cell-editor" (click)="$event.stopPropagation()">
+                  <select [(ngModel)]="cellEditValues.status" class="cell-select">
+                    <option value="new">Cliente nuevo</option>
+                    <option value="in_progress">En progreso</option>
+                    <option value="hot">Seguimiento</option>
+                    <option value="lost">Paralizada</option>
+                    <option value="converted">Venta realizada</option>
+                    <option value="finalized">Venta finalizada</option>
+                  </select>
+                  <button class="cell-save" type="button" (click)="saveCell(lead, 'status', $event)" [disabled]="isSaving(lead, 'status')">OK</button>
+                  <button class="cell-cancel" type="button" (click)="cancelCellEdit($event)">X</button>
+                </div>
+              } @else {
+                <button class="cell-display" type="button" (click)="startCellEdit(lead, 'status', $event)">
+                  <span class="estado-badge" [ngClass]="getEstadoClass(lead.status)">
+                    {{ getEstadoLabel(lead.status) }}
+                  </span>
+                </button>
+              }
+            </td>
+
+            <td class="editable-cell">
+              @if (isEditing(lead, 'priority')) {
+                <div class="cell-editor" (click)="$event.stopPropagation()">
+                  <select [(ngModel)]="cellEditValues.priority" class="cell-select">
+                    <option value="high">Alta</option>
+                    <option value="medium">Media</option>
+                    <option value="low">Baja</option>
+                  </select>
+                  <button class="cell-save" type="button" (click)="saveCell(lead, 'priority', $event)" [disabled]="isSaving(lead, 'priority')">OK</button>
+                  <button class="cell-cancel" type="button" (click)="cancelCellEdit($event)">X</button>
+                </div>
+              } @else {
+                <button class="prioridad-cell cell-display" type="button" (click)="startCellEdit(lead, 'priority', $event)">
+                  <span class="prioridad-dot" [ngClass]="getPrioridadClass(lead)"></span>
+                  {{ getPrioridadLabelDisplay(lead) }}
+                </button>
+              }
+            </td>
+
+            <td class="col-comercial editable-cell">
+              @if (isEditing(lead, 'assigned_to')) {
+                <div class="cell-editor" (click)="$event.stopPropagation()">
+                  <select [(ngModel)]="cellEditValues.assigned_to" class="cell-select">
+                    <option value="">Sin asignar</option>
+                    @for (user of users; track user.id) {
+                      <option [value]="user.id">{{ user.display_name }}</option>
+                    }
+                  </select>
+                  <button class="cell-save" type="button" (click)="saveCell(lead, 'assigned_to', $event)" [disabled]="isSaving(lead, 'assigned_to')">OK</button>
+                  <button class="cell-cancel" type="button" (click)="cancelCellEdit($event)">X</button>
+                </div>
+              } @else {
+                <button class="comercial-cell cell-display" type="button" (click)="startCellEdit(lead, 'assigned_to', $event)">
+                  <div class="comercial-avatar">{{ getComercialInitials($any(lead).assigned_to) }}</div>
+                  <span>{{ getComercialNombre($any(lead).assigned_to) }}</span>
+                </button>
+              }
+            </td>
+
+            <td class="col-actividad">
+              <span class="actividad-texto">{{ getActividadLabel(lead.status) }}</span>
+              <small class="actividad-tiempo">{{ getExactDateTime($any(lead).last_activity_at || lead.updated_at) }}</small>
+            </td>
+
+            <td class="col-fecha">{{ lead.created_at | date:'dd/MM/yyyy' }}</td>
+
+            <td class="col-accion">
+              <button class="btn-chevron" type="button" (click)="openLead(lead, $event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="10" class="empty-row">No hay ventas que coincidan con los filtros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-info-bar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Haz clic en el nombre o en la flecha para abrir la ficha. Usa las celdas de curso, estado, prioridad y comercial para actualizar la venta.
+  </div>
+
+  <div class="pagination-bar">
+    <span class="pagination-info">
+      Mostrando {{ filteredLeads.length ? ((currentPage - 1) * pageSize + 1) : 0 }} a {{ min(currentPage * pageSize, filteredLeads.length) }} de {{ filteredLeads.length }} ventas
+    </span>
+    <div class="pagination-controls">
+      <button class="pag-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      @for (page of getPageNumbers(); track page) {
+        @if (page === -1) {
+          <span class="pag-dots">...</span>
+        } @else {
+          <button class="pag-btn" [class.pag-active]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+        }
+      }
+      <button class="pag-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === getTotalPages()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="pagination-size">
+      Mostrar
+      <select [(ngModel)]="pageSize" (change)="currentPage = 1">
+        <option [value]="7">7</option>
+        <option [value]="10">10</option>
+        <option [value]="25">25</option>
+        <option [value]="50">50</option>
+      </select>
+      por pagina
+    </div>
+  </div>
+
+  @if (showNewLeadModal) {
+    <div class="modal-backdrop" (click)="closeNewLead()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Nuevo cliente</h3>
+          <button class="modal-close" type="button" (click)="closeNewLead()">X</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-grid">
+            <label>
+              Nombre
+              <input type="text" [(ngModel)]="newLead.display_name" placeholder="Nombre y apellidos" />
+            </label>
+            <label>
+              Email
+              <input type="email" [(ngModel)]="newLead.email" placeholder="cliente@email.com" />
+            </label>
+            <label>
+              Telefono
+              <input type="text" [(ngModel)]="newLead.phone" placeholder="600 000 000" />
+            </label>
+            <label>
+              Ciudad
+              <input type="text" [(ngModel)]="newLead.city" placeholder="Madrid" />
+            </label>
+            <label>
+              Estado
+              <select [(ngModel)]="newLead.status">
+                <option value="new">Cliente nuevo</option>
+                <option value="in_progress">En progreso</option>
+                <option value="hot">Seguimiento</option>
+                <option value="lost">Paralizada</option>
+                <option value="converted">Venta realizada</option>
+                <option value="finalized">Venta finalizada</option>
+              </select>
+            </label>
+            <label>
+              Prioridad
+              <select [(ngModel)]="newLead.priority">
+                <option value="high">Alta</option>
+                <option value="medium">Media</option>
+                <option value="low">Baja</option>
+              </select>
+            </label>
+            <label class="modal-wide">
+              Comercial asignado
+              <select [(ngModel)]="newLead.assigned_to">
+                <option value="">Sin asignar</option>
+                @for (user of users; track user.id) {
+                  <option [value]="user.id">{{ user.display_name }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <div class="modal-course-section">
+            <span>Curso de interes</span>
+            <div class="course-check-list">
+              <label class="course-check-option">
+                <input type="checkbox" [checked]="isNewLeadCourseSelected('dam')" (change)="toggleNewLeadCourse('dam', $event)" />
+                <span>DAM</span>
+              </label>
+              <label class="course-check-option">
+                <input type="checkbox" [checked]="isNewLeadCourseSelected('administracion_finanzas')" (change)="toggleNewLeadCourse('administracion_finanzas', $event)" />
+                <span>Administracion y Finanzas</span>
+              </label>
+              <label class="course-check-option">
+                <input type="checkbox" [checked]="isNewLeadCourseSelected('asistente_bucodental')" (change)="toggleNewLeadCourse('asistente_bucodental', $event)" />
+                <span>Asistente Bucodental</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel-modal" type="button" (click)="closeNewLead()">Cancelar</button>
+          <button class="btn-confirm-modal" type="button" (click)="createNewLead()" [disabled]="creatingLead">
+            {{ creatingLead ? 'Creando...' : 'Crear cliente' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

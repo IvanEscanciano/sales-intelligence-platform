@@ -1,0 +1,180 @@
+<div class="correos-page-container">
+  
+  <div class="emails-sidebar">
+    
+    <div class="folder-tabs">
+      <button class="tab-btn active">Todos <span class="count-badge">{{ totalCount }}</span></button>
+      <button class="tab-btn">Enviados <span class="count-badge text-muted">{{ sentCount }}</span></button>
+      <button class="tab-btn">Recibidos <span class="count-badge text-muted">{{ receivedCount }}</span></button>
+      <button class="tab-btn">Borradores <span class="count-badge text-muted">0</span></button>
+      <button class="tab-btn">Papelera <span class="count-badge text-muted">0</span></button>
+    </div>
+
+    <div class="search-bar-row">
+      <div class="search-input-wrapper">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" placeholder="Buscar correos...">
+      </div>
+      <button class="btn-filter">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+        Filtros
+      </button>
+      <div class="sort-select-wrapper">
+        <select>
+          <option>Más recientes</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="emails-list-scroll">
+      @for (email of emailsList; track email.id) {
+        <div class="email-item" [class.selected]="selectedEmail?.id === email.id" (click)="selectEmail(email)">
+          <div class="email-item-header">
+            <span class="email-badge-status" [ngClass]="email.type === 'sent' ? 'sent' : 'received'"></span>
+            <span class="email-address-text">{{ email.from }}</span>
+            <span class="email-time-text">{{ email.date.split(' ')[1] }}</span>
+          </div>
+          <h4 class="email-item-subject">{{ email.subject }}</h4>
+          <p class="email-item-preview">{{ email.preview }}</p>
+          <div class="email-item-footer">
+            <span class="folder-indicator-tag" [class.is-sent]="email.type === 'sent'">{{ email.folder }}</span>
+            @if (email.attachments.length > 0) {
+              <span class="attachment-clip-icon">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+              </span>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">No hay correos registrados.</div>
+      }
+    </div>
+    <div class="sidebar-footer-info">
+      Mostrando 1 a {{ emailsList.length }} de {{ totalCount }} correos
+    </div>
+  </div>
+
+  <div class="email-viewport">
+    @if (selectedEmail) {
+      <div class="viewport-header-row">
+        <div>
+          <h2>{{ selectedEmail.subject }}</h2>
+        </div>
+        <div class="viewport-actions">
+          <span class="status-pill green">Enviado</span>
+          <button class="action-icon-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </button>
+          <button class="action-icon-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          </button>
+          <button class="action-icon-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="viewport-main-grid">
+        <div class="email-body-card">
+          <div class="email-meta-info-block">
+            <p><strong>De:</strong> <span class="text-link">{{ selectedEmail.from }}</span></p>
+            <p><strong>Para:</strong> <span class="text-link">{{ selectedEmail.to }}</span></p>
+            @if (selectedEmail.cc) {
+              <p><strong>CC:</strong> <span class="text-link">{{ selectedEmail.cc }}</span></p>
+            }
+            <span class="meta-date-absolute">{{ selectedEmail.date }}</span>
+          </div>
+
+          <div class="email-html-content" [innerHTML]="selectedEmail.body"></div>
+
+          @if (selectedEmail.attachments.length > 0) {
+            <div class="attachments-section-box">
+              <div class="attachments-header-row">
+                <span>Adjuntos ({{ selectedEmail.attachments.length }})</span>
+                <button class="btn-download-all">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  Descargar todos
+                </button>
+              </div>
+              <div class="attachments-grid-layout">
+                @for (file of selectedEmail.attachments; track file.name) {
+                  <div class="file-attachment-card">
+                    <div class="pdf-icon-indicator">PDF</div>
+                    <div class="file-meta-details">
+                      <span class="file-name-string" [title]="file.name">{{ file.name }}</span>
+                      <span class="file-size-string">{{ file.size }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="email-details-sidebar-panel">
+          <div class="detail-card-widget">
+            <h3>Información del correo</h3>
+            <div class="widget-row-item">
+              <span class="widget-label">Estado</span>
+              <span class="status-tag-badge green">Enviado</span>
+            </div>
+            <div class="widget-row-item">
+              <span class="widget-label">Carpeta</span>
+              <span class="widget-value-dark">{{ selectedEmail.folder }}</span>
+            </div>
+            <div class="widget-row-item">
+              <span class="widget-label">Prioridad</span>
+              <span class="widget-value-dark" [class.text-red]="selectedEmail.priority === 'Alta'">
+                <span class="priority-dot" [class.high]="selectedEmail.priority === 'Alta'"></span>
+                {{ selectedEmail.priority }}
+              </span>
+            </div>
+            <div class="widget-row-item">
+              <span class="widget-label">Tipo</span>
+              <span class="widget-value-dark">Respuesta</span>
+            </div>
+            
+            <div class="widget-tags-divider"></div>
+            
+            <span class="widget-label block">Etiquetas</span>
+            <div class="widget-tags-container">
+              @for (tag of selectedEmail.tags; track tag) {
+                <span class="widget-tag-pill blue">{{ tag }}</span>
+              }
+              <button class="btn-widget-add-tag">+ Añadir etiqueta</button>
+            </div>
+          </div>
+
+          <div class="detail-card-widget">
+            <h3>Actividad</h3>
+            <div class="activity-timeline-container">
+              <div class="timeline-step done">
+                <span class="timeline-icon-check">✓</span>
+                <div class="timeline-text-info">
+                  <p class="timeline-title-str">Enviado</p>
+                  <p class="timeline-date-str">{{ selectedEmail.date }}</p>
+                </div>
+              </div>
+              <div class="timeline-step done">
+                <span class="timeline-icon-check">✓</span>
+                <div class="timeline-text-info">
+                  <p class="timeline-title-str">Entregado</p>
+                  <p class="timeline-date-str">{{ selectedEmail.date }}</p>
+                </div>
+              </div>
+              <div class="timeline-step current">
+                <span class="timeline-icon-check">👁</span>
+                <div class="timeline-text-info">
+                  <p class="timeline-title-str">Abierto</p>
+                  <p class="timeline-date-str">27/05/2024 10:07</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-viewport">Selecciona un correo para visualizar su contenido completo.</div>
+    }
+  </div>
+</div>

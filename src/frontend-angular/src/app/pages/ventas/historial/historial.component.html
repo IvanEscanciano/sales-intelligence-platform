@@ -1,0 +1,72 @@
+<div class="historial-container">
+  
+  <!-- CABECERA DE FILTROS Y ACCIONES -->
+  <div class="historial-header">
+    <h2 class="historial-title">Historial de la venta</h2>
+    
+    <div class="historial-actions">
+      <div class="filter-dropdown">
+        <span class="icon-filter">⏳</span>
+        <select>
+          <option>Todas las actividades</option>
+        </select>
+      </div>
+
+      <div class="filter-date-range">
+        <span class="date-label">Rango de fechas:</span>
+        <span class="date-value">27/05/2024 - 27/05/2024</span>
+        <span class="icon-calendar">📅</span>
+      </div>
+
+      <button class="btn-export">
+        <span class="icon-export">📥</span> Exportar
+      </button>
+    </div>
+  </div>
+
+  <!-- PANEL PRINCIPAL DEL TIMELINE -->
+  <div class="timeline-wrapper">
+    <div class="timeline-axis-line"></div>
+
+    <!-- Renderizado dinámico por filas -->
+    <div class="timeline-row" 
+         *ngFor="let act of actividades; let last = last" 
+         [class.border-none]="last">
+      
+      <div class="timeline-node-dot"></div>
+      
+      <div class="item-icon-box" [ngClass]="act.claseIcono">
+        {{ act.icono }}
+      </div>
+      
+      <!-- Columna Principal -->
+      <div class="col-main">
+        <h4 class="item-title">{{ act.titulo }}</h4>
+        <p class="item-desc" *ngIf="act.descripcion">{{ act.descripcion }}</p>
+        <div class="tag-badge" *ngIf="act.tagBadge">{{ act.tagBadge }}</div>
+      </div>
+      
+      <!-- Columna de Detalles Dinámicos -->
+      <div class="col-details">
+        <p class="detail-line" *ngFor="let det of act.detalles">
+          <span class="label">{{ det.etiqueta }}:</span> {{ det.valor }}
+        </p>
+      </div>
+      
+      <!-- Columna Meta (Fecha y Autor) -->
+      <div class="col-meta">
+        <p class="meta-date">{{ act.fechaHora }}</p>
+        <p class="meta-author" [class.text-system]="act.esSistema">
+          {{ act.autor }}
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONTADOR INFERIOR -->
+  <div class="historial-footer">
+    Mostrando 1 a {{ actividades.length }} de {{ actividades.length }} actividades
+  </div>
+
+</div>

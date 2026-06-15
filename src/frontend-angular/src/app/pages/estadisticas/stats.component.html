@@ -1,0 +1,329 @@
+<div class="stats-dashboard-wrapper">
+  
+  <header class="dashboard-top-nav">
+    <div class="navigation-tabs">
+      <button *ngFor="let tab of tabs" 
+              [class.active]="tab === activeTab" 
+              (click)="activeTab = tab" 
+              class="nav-tab-item">
+        {{ tab }}
+      </button>
+    </div>
+    <div class="top-action-controls">
+      <div class="date-range-picker-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span>Rango de fechas: {{ dateRange }}</span>
+      </div>
+      <button class="btn-export-data" type="button" (click)="exportCSV()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        Exportar
+      </button>
+    </div>
+  </header>
+
+  <section class="metrics-summary-row">
+    <div class="metric-summary-card" *ngFor="let card of metrics">
+      <div class="metric-card-title">{{ card.title }}</div>
+      <div class="metric-card-value-group">
+        <span class="main-value">{{ card.value }}</span>
+        <span class="percentage-badge" [class.positive]="card.isPositive" [class.negative]="!card.isPositive">
+          {{ card.isPositive ? '▲' : '▼' }} {{ card.change }}
+          <span class="sub-period">vs. periodo anterior</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="charts-distribution-grid-three">
+    
+    <div class="dashboard-chart-card span-two-columns">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <h3>Leads registrados</h3>
+          <span class="info-tooltip-icon">ⓘ</span>
+        </div>
+        <select class="chart-filter-dropdown">
+          <option>Diario</option>
+          <option>Semanal</option>
+        </select>
+      </div>
+      <div class="huge-numeric-display">248.750</div>
+      
+      <div class="canvas-chart-area-mock">
+        <svg viewBox="0 0 600 160" class="svg-line-graph-element">
+          <defs>
+            <linearGradient id="chart-area-gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <path d="M 0 130 Q 40 120 70 90 T 150 110 T 250 80 T 350 95 T 450 60 T 550 70 L 600 65 L 600 160 L 0 160 Z" fill="url(#chart-area-gradient)" />
+          <path d="M 0 130 Q 40 120 70 90 T 150 110 T 250 80 T 350 95 T 450 60 T 550 70 L 600 65" fill="none" stroke="#3b82f6" stroke-width="3" />
+        </svg>
+        <div class="chart-timeline-axis-labels">
+          <span>27 Abr</span>
+          <span>4 May</span>
+          <span>11 May</span>
+          <span>18 May</span>
+          <span>27 May</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-chart-card">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <h3>Leads por estado</h3>
+          <span class="info-tooltip-icon">ⓘ</span>
+        </div>
+      </div>
+      <div class="donuts-visual-layout-wrapper">
+        <div class="donut-chart-graphics-circle state-donut">
+          <div class="donut-inner-hole-text">
+            <span class="inner-total-num">248.750</span>
+            <span class="inner-sublabel">Total</span>
+          </div>
+        </div>
+        <div class="donut-legends-vertical-list">
+          <div class="legend-list-item"><span class="dot-indicator bg-ganada"></span> Ganada <span class="val-pct">(43,2%)</span></div>
+          <div class="legend-list-item"><span class="dot-indicator bg-progreso"></span> En progreso <span class="val-pct">(28,1%)</span></div>
+          <div class="legend-list-item"><span class="dot-indicator bg-propuesta"></span> Propuesta <span class="val-pct">(15,4%)</span></div>
+          <div class="legend-list-item"><span class="dot-indicator bg-negociacion"></span> Negociación <span class="val-pct">(9,3%)</span></div>
+          <div class="legend-list-item"><span class="dot-indicator bg-perdida"></span> Perdida <span class="val-pct">(4,0%)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-chart-card">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <h3>Leads por origen</h3>
+          <span class="info-tooltip-icon">ⓘ</span>
+        </div>
+      </div>
+      <div class="donuts-visual-layout-wrapper">
+        <div class="donut-chart-graphics-circle origin-donut">
+          <div class="donut-inner-hole-text">
+            <span class="inner-total-num">TIPO FP</span>
+          </div>
+        </div>
+        <div class="donut-legends-vertical-list">
+          <div class="legend-list-item"><span class="dot-indicator bg-blue"></span> Chatbot Web <span class="val-pct">132.400 (53,2%)</span></div>
+          <div class="legend-list-item"><span class="dot-indicator bg-cyan"></span> Email <span class="val-pct">54.600 (21,9%)</span></div>
+          <div class="legend-list-item"><span class="dot-indicator bg-orange"></span> Referido <span class="val-pct">31.800 (12,8%)</span></div>
+          <div class="legend-list-item"><span class="dot-indicator bg-teal"></span> Llamada <span class="val-pct">18.900 (7,6%)</span></div>
+          <div class="legend-list-item"><span class="dot-indicator bg-gray"></span> Otros <span class="val-pct">10.050 (4,0%)</span></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="charts-distribution-grid-three margin-top-grid">
+    
+    <div class="dashboard-chart-card">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <h3>Rendimiento por comercial</h3>
+          <span class="info-tooltip-icon">ⓘ</span>
+        </div>
+      </div>
+      <div class="table-responsive-box">
+        <table class="crm-data-table-layout">
+          <thead>
+            <tr>
+              <th>Comercial</th>
+              <th class="txt-right">Impactos</th>
+              <th class="txt-right">Ganadas</th>
+              <th class="txt-right">Conversión</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let com of comerciales">
+              <td>
+                <div class="comercial-profile-cell">
+                  <img [src]="com.avatar" alt="Avatar de {{com.name}}" class="table-avatar-img">
+                  <span class="comercial-name-lbl">{{ com.name }}</span>
+                </div>
+              </td>
+              <td class="txt-right text-semibold">{{ com.impacts }}</td>
+              <td class="txt-right">{{ com.wins }}</td>
+              <td class="txt-right">
+                <div class="conversion-cell-group">
+                  <span class="pct-main-val">{{ com.conversion }}</span>
+                  <span class="indicator-arrow-mini" [class.up]="com.isPositive" [class.down]="!com.isPositive">
+                    {{ com.isPositive ? '▲' : '▼' }} {{ com.change }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <a class="card-bottom-view-all-link">Ver todos los comerciales</a>
+    </div>
+
+    <div class="dashboard-chart-card">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <h3>Actividades realizadas</h3>
+          <span class="info-tooltip-icon">ⓘ</span>
+        </div>
+      </div>
+      <div class="activity-aggregate-headline">
+        <span class="sum-total">1.245</span>
+        <span class="trend-badge positive">▲ 12,7% <span class="period">vs. periodo anterior</span></span>
+      </div>
+      <div class="progress-bars-stack-container">
+        <div class="progress-bar-row-item" *ngFor="let act of activities">
+          <div class="progress-row-labels">
+            <span class="act-type">{{ act.type }}</span>
+            <span class="act-metrics"><strong>{{ act.count }}</strong> <span class="text-muted">({{ act.percentage }}%)</span></span>
+          </div>
+          <div class="bar-grey-background-rail">
+            <div class="bar-color-fill-indicator" [ngClass]="act.colorClass" [style.width.%]="act.percentage"></div>
+          </div>
+        </div>
+      </div>
+      <a class="card-bottom-view-all-link">Ver todas las actividades</a>
+    </div>
+
+    <div class="dashboard-chart-card">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <h3>Embudo de conversión</h3>
+          <span class="info-tooltip-icon">ⓘ</span>
+        </div>
+        <select class="chart-filter-dropdown">
+          <option>Por volumen</option>
+        </select>
+      </div>
+      
+      <div class="funnel-visualization-container">
+        <div class="funnel-tier layer-1">
+          <span class="tier-name">Contactos</span>
+          <span class="tier-stats">512.000 (100%)</span>
+        </div>
+        <div class="funnel-tier layer-2">
+          <span class="tier-name">Calificados</span>
+          <span class="tier-stats">312.400 (61%)</span>
+        </div>
+        <div class="funnel-tier layer-3">
+          <span class="tier-name">Propuesta</span>
+          <span class="tier-stats">186.750 (36%)</span>
+        </div>
+        <div class="funnel-tier layer-4">
+          <span class="tier-name">Negociación</span>
+          <span class="tier-stats">98.300 (19%)</span>
+        </div>
+        <div class="funnel-tier layer-5">
+          <span class="tier-name">Ganada</span>
+          <span class="tier-stats">48.650 (9%)</span>
+        </div>
+      </div>
+      <a class="card-bottom-view-all-link">Ver embudo completo</a>
+    </div>
+
+  </section>
+
+  <section class="charts-distribution-grid-two margin-top-grid">
+    
+    <div class="dashboard-chart-card">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <h3>Evolución de ventas ganadas</h3>
+          <span class="info-tooltip-icon">ⓘ</span>
+        </div>
+      </div>
+      <div class="activity-aggregate-headline">
+        <span class="sum-total">32</span>
+        <span class="trend-badge positive">▲ 14,3% <span class="period">vs. periodo anterior</span></span>
+      </div>
+      <div class="bar-chart-flex-container">
+        <div class="vertical-bar-column-wrapper">
+          <div class="bar-pillar-fill" style="height: 45%;"></div>
+          <span class="axis-lbl-x">27 Abr - 3 May</span>
+        </div>
+        <div class="vertical-bar-column-wrapper">
+          <div class="bar-pillar-fill" style="height: 65%;"></div>
+          <span class="axis-lbl-x">4 May - 10 May</span>
+        </div>
+        <div class="vertical-bar-column-wrapper">
+          <div class="bar-pillar-fill" style="height: 85%;"></div>
+          <span class="axis-lbl-x">11 May - 17 May</span>
+        </div>
+        <div class="vertical-bar-column-wrapper">
+          <div class="bar-pillar-fill" style="height: 75%;"></div>
+          <span class="axis-lbl-x">18 May - 24 May</span>
+        </div>
+        <div class="vertical-bar-column-wrapper">
+          <div class="bar-pillar-fill" style="height: 100%;"></div>
+          <span class="axis-lbl-x">25 May - 27 May</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-chart-card">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <h3>Tasa de conversión por etapa</h3>
+          <span class="info-tooltip-icon">ⓘ</span>
+        </div>
+      </div>
+      
+      <div class="horizontal-pipeline-flow-wrapper">
+        
+        <div class="pipeline-step-node">
+          <span class="step-title">Contactos</span>
+          <div class="step-box-card">
+            <div class="num">120</div>
+            <div class="pct text-muted">100%</div>
+          </div>
+        </div>
+
+        <div class="pipeline-flow-connector">⇆</div>
+
+        <div class="pipeline-step-node">
+          <span class="step-title">Calificados</span>
+          <div class="step-box-card">
+            <div class="num">72</div>
+            <div class="pct negative">60,0% ▼ -2,3</div>
+          </div>
+        </div>
+
+        <div class="pipeline-flow-connector">⇆</div>
+
+        <div class="pipeline-step-node">
+          <span class="step-title">Propuesta</span>
+          <div class="step-box-card">
+            <div class="num">42</div>
+            <div class="pct positive">35,0% ▲ 3,1</div>
+          </div>
+        </div>
+
+        <div class="pipeline-flow-connector">⇆</div>
+
+        <div class="pipeline-step-node">
+          <span class="step-title">Negociación</span>
+          <div class="step-box-card">
+            <div class="num">24</div>
+            <div class="pct positive">20,0% ▲ 1,2</div>
+          </div>
+        </div>
+
+        <div class="pipeline-flow-connector">➔</div>
+
+        <div class="pipeline-step-node">
+          <span class="step-title">Ganada</span>
+          <div class="step-box-card highlighted-blue">
+            <div class="num">32</div>
+            <div class="pct positive">24,8% ▲ 4,2</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+
+</div>

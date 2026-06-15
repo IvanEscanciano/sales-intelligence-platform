@@ -1,0 +1,118 @@
+<div class="login-shell">
+
+
+  <!-- PANEL IZQUIERDO -->
+  <div class="login-left">
+    <div class="login-left-top">
+      <div class="brand-logo">
+        <span class="brand-name">SalesIntelligence<wbr><strong>Platform</strong></span>
+      </div>
+      <a href="#" class="support-link">Soporte</a>
+    </div>
+
+
+    <div class="login-left-center">
+      <div class="shield-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#ffffff" class="size-6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+        </svg>
+      </div>
+      <h2 class="left-title">SalesIntelligence<wbr>Platform</h2>
+      <p class="left-subtitle">Sistema de administración de alto rendimiento para la gestión integral de relaciones corporativas y pipeline de ventas estratégico.</p>
+    </div>
+
+    <div class="login-left-bottom">
+      <span class="brand-name-footer">SalesIntelligencePlatform</span>
+      <span class="left-copy">© 2026 SalesIntelligencePlatform. Secure Administrator Portal.</span>
+    </div>
+  </div>
+
+  <!-- PANEL DERECHO -->
+  <div class="login-right">
+    <div class="login-form-wrapper">
+
+      <div class="form-header">
+        <h1>Acceso Administrador</h1>
+        <p>Por favor, introduce tus credenciales corporativas.</p>
+      </div>
+
+      @if (error) {
+        <div class="alert-card">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div>
+            <strong>No se pudo iniciar sesión</strong>
+            <p>{{ error }}</p>
+          </div>
+        </div>
+      }
+
+    
+      <div class="auth-form">
+        <div class="form-field">
+          <label>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Email Corporativo
+          </label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="nombre@salesintelligenceplatform.es"
+            (keydown.enter)="login()"
+          />
+        </div>
+
+        <div class="form-field">
+          <label>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Contraseña
+          </label>
+          <div class="input-wrapper">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="••••••••"
+              (keydown.enter)="login()"
+            />
+            <button class="toggle-password" type="button" (click)="showPassword = !showPassword">
+              @if (showPassword) {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              } @else {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              }
+            </button>
+          </div>
+        </div>
+
+        <button class="button-primary" (click)="login()">
+          Entrar al Panel de Control
+        </button>
+      </div>
+
+      <div class="security-badge">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a2f5e" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>
+          <strong>Conexión Segura</strong>
+          <p>Tu sesión está protegida mediante cifrado TLS 1.3 de grado bancario.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <footer class="login-footer">
+      <div class="footer-left">
+        <span class="brand-name-footer">SalesIntelligencePlatform</span>
+        <span>|</span>
+        <span>© 2026 SalesIntelligencePlatform. Secure Administrator Portal.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Security Audit</a>
+        <a href="#">Contact System Admin</a>
+      </div>
+    </footer>
+  </div>
+
+</div>

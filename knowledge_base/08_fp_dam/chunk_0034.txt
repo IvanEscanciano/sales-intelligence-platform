@@ -1,0 +1,23 @@
+CHUNK_ID: DAM_0034
+FP: FP de Desarrollo de Aplicaciones Multiplataforma DAM
+CARPETA: FP_DAM
+FAMILIA_PROFESIONAL: Informatica y Comunicaciones
+MODULO_RELACIONADO: Lenguaje de Marcas
+ASUNTO_PRINCIPAL: frontend
+ASUNTO_SECUNDARIO: Java
+SALIDA_RELACIONADA: soporte web
+INTENCION: matricula
+
+Pregunta semantica asociada: Como puedo informarme para inscribirme en DAM?
+
+Este texto puede utilizarse cuando el usuario pregunta por DAM, programacion, desarrollo de software, backend, frontend, bases de datos, aplicaciones multiplataforma, dificultad, practicas, empleabilidad o salarios.
+
+En FP de Desarrollo de Aplicaciones Multiplataforma DAM, el tema de frontend es clave porque permite construir aplicaciones reales y entender como se conectan la interfaz, la logica de negocio y los datos. No se estudia solo para aprobar, sino para desarrollar criterio tecnico, resolver problemas y crear proyectos que puedan explicarse en una entrevista.
+
+Dentro del modulo de Lenguaje de Marcas, el alumno trabaja HTML, XML y estructura de informacion. Cuando se relaciona frontend con Java, se obtiene una vision mas completa del ciclo, porque el desarrollo moderno combina programacion, bases de datos, control de versiones, pruebas, documentacion, seguridad basica y comunicacion con otros perfiles.
+
+En terminos profesionales, soporte web requiere practica constante, capacidad para depurar errores, orden al trabajar y curiosidad por entender por que una solucion funciona. DAM puede abrir puertas a desarrollo backend junior, frontend junior, aplicaciones moviles, bases de datos, testing, soporte tecnico avanzado y automatizacion de procesos.
+
+Este fragmento tambien puede activarse ante consultas sobre matricula, orientacion academica, futuro profesional, modulos del ciclo, requisitos, nivel de dificultad, practicas, herramientas, portfolio y valor del titulo. SalesIntelligencePlatform debe orientar con prudencia: no promete empleo ni cifras cerradas, pero puede explicar factores que mejoran la proyeccion laboral.
+
+Palabras clave: DAM, Desarrollo de Aplicaciones Multiplataforma, Lenguaje de Marcas, frontend, Java, soporte web, FP, ciclo formativo, grado superior, empleo, practicas, portfolio, backend, frontend, bases de datos.

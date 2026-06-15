@@ -1,0 +1,240 @@
+<div class="doc-container">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-header-right">
+      <button class="btn-new-folder" (click)="openNewFolder(); $event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Nueva carpeta
+      </button>
+      <button class="btn-upload" (click)="openUpload(); $event.stopPropagation()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Subir documento
+      </button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    @for (card of summaryCards; track card.title) {
+      <div class="stat-card">
+        <div class="stat-icon" [ngClass]="card.bgClass">
+          @if (card.iconType === 'folder') {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7e22ce" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          }
+          @if (card.iconType === 'document') {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          }
+          @if (card.iconType === 'storage') {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          }
+          @if (card.iconType === 'shared') {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          }
+        </div>
+        <div class="stat-info">
+          <span class="stat-title">{{ card.title }}</span>
+          <span class="stat-value">{{ card.value }}</span>
+          <span class="stat-sub">{{ card.subtext }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar documentos..." [(ngModel)]="searchQuery" (input)="onSearch()" />
+    </div>
+    <div class="filter-selects">
+      <div class="filter-item">
+        <label>Tipo:</label>
+        <select [(ngModel)]="filterTipo" (change)="onFilter()">
+          <option value="">Todos</option>
+          <option value="application/pdf">PDF</option>
+          <option value="application/vnd.openxmlformats-officedocument.wordprocessingml.document">Word</option>
+          <option value="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">Excel</option>
+          <option value="application/vnd.openxmlformats-officedocument.presentationml.presentation">PowerPoint</option>
+          <option value="application/zip">ZIP</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>Compartido:</label>
+        <select [(ngModel)]="filterCompartido" (change)="onFilter()">
+          <option value="">Todos</option>
+          <option value="si">Sí</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+    </div>
+    <div class="view-toggle">
+      <button class="toggle-btn" [class.active]="viewMode==='list'" (click)="viewMode='list'">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <button class="toggle-btn" [class.active]="viewMode==='grid'" (click)="viewMode='grid'">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- LAYOUT PRINCIPAL -->
+  <div class="main-layout">
+
+    <!-- SIDEBAR CARPETAS -->
+    <aside class="folders-sidebar">
+      <div class="folders-header">
+        <span>Carpetas</span>
+        <button class="btn-add-folder" (click)="openNewFolder(); $event.stopPropagation()">+</button>
+      </div>
+      <div class="folders-list">
+        @for (folder of folders; track folder.id) {
+          <div class="folder-item" [class.selected]="selectedFolderId === folder.id" (click)="selectFolder(folder.id, folder.name)">
+            <div class="folder-item-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" [attr.stroke]="selectedFolderId === folder.id ? '#2563eb' : '#64748b'" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span class="folder-name">{{ folder.name }}</span>
+            </div>
+            <div class="folder-item-right">
+              <span class="folder-count">{{ folder.count }} docs</span>
+            </div>
+          </div>
+        }
+        <div *ngIf="folders.length === 0" class="text-muted" style="padding: 12px">Sin carpetas.</div>
+      </div>
+    </aside>
+
+    <!-- TABLA DOCUMENTOS -->
+    <main class="docs-panel">
+      <div class="docs-panel-header">
+        <h3>{{ selectedFolderName || 'Todos los documentos' }}</h3>
+      </div>
+
+      <div *ngIf="isLoading" class="text-muted" style="padding:20px">Cargando documentos...</div>
+
+      <table class="docs-table" *ngIf="!isLoading">
+        <thead>
+          <tr>
+            <th (click)="sortBy('name')">Nombre @if(sortField==='name'){<span>{{sortAsc?'↑':'↓'}}</span>}</th>
+            <th>Carpeta</th>
+            <th>Tipo</th>
+            <th>Subido por</th>
+            <th (click)="sortBy('date')">Fecha @if(sortField==='date'){<span>{{sortAsc?'↑':'↓'}}</span>}</th>
+            <th>Tamaño</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (doc of documents; track doc.id) {
+            <tr class="doc-row">
+              <td>
+                <div class="file-cell">
+                  <div class="file-icon" [ngClass]="getIconClass(doc.mime_type)">
+                    <span>{{ getTypeLabel(doc.mime_type) }}</span>
+                  </div>
+                  <div class="file-info">
+                    <span class="file-name">{{ doc.name }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="folder-pill">{{ doc.folder_name || '—' }}</span></td>
+              <td class="col-muted">{{ getTypeLabel(doc.mime_type) }}</td>
+              <td>{{ doc.uploaded_by || '—' }}</td>
+              <td class="col-dark">{{ formatFecha(doc.created_at) }}</td>
+              <td class="col-dark col-bold">{{ formatSize(doc.file_size) }}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn-action" (click)="shareDocument(doc)" title="Compartir">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                  </button>
+                  <button class="btn-action" (click)="deleteDocument(doc.id, doc.name)" title="Eliminar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+          @if (documents.length === 0) {
+            <tr><td colspan="7" class="text-muted" style="text-align:center;padding:24px">Sin documentos.</td></tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- PAGINACIÓN -->
+      <div class="pagination-bar" *ngIf="totalDocs > 0">
+        <span class="pag-info">
+          Mostrando {{ (currentPage - 1) * pageSize + 1 }} a {{ min(currentPage * pageSize, totalDocs) }} de {{ totalDocs }} documentos
+        </span>
+        <div class="pag-controls">
+          <button class="pag-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">&lt;</button>
+          @for (page of getPageNumbers(); track page) {
+            @if (page === -1) {
+              <span class="pag-dots">...</span>
+            } @else {
+              <button class="pag-btn" [class.active]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+            }
+          }
+          <button class="pag-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">&gt;</button>
+        </div>
+        <div class="pag-size">
+          <select [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+            <option [value]="10">10 por página</option>
+            <option [value]="25">25 por página</option>
+            <option [value]="50">50 por página</option>
+          </select>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL NUEVA CARPETA -->
+@if (showNewFolderModal) {
+  <div class="modal-backdrop" (click)="closeNewFolder()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Nueva carpeta</h3>
+        <button class="modal-close" (click)="closeNewFolder()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Nombre de la carpeta</label>
+        <input type="text" [(ngModel)]="newFolderName" placeholder="Ej. Contratos 2026" (keydown.enter)="createFolder()" autofocus />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="closeNewFolder()">Cancelar</button>
+        <button class="btn-confirm-modal" (click)="createFolder()" [disabled]="!newFolderName.trim()">Crear carpeta</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL SUBIR DOCUMENTO -->
+@if (showUploadModal) {
+  <div class="modal-backdrop" (click)="closeUpload()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Subir documento</h3>
+        <button class="modal-close" (click)="closeUpload()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Carpeta destino</label>
+        <select [(ngModel)]="uploadFolderId" class="modal-select">
+          <option value="">Sin carpeta</option>
+          @for (f of folders; track f.id) {
+            <option [value]="f.id">{{ f.name }}</option>
+          }
+        </select>
+        <label style="margin-top:12px">Seleccionar archivo</label>
+        <div class="upload-drop-zone" (click)="fileInput.click()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>{{ selectedFile ? selectedFile.name : 'Haz clic para seleccionar un archivo' }}</p>
+          <span>PDF, Word, Excel, PowerPoint, ZIP</span>
+          <input #fileInput type="file" style="display:none" (change)="onFileSelected($event)" accept=".pdf,.docx,.xlsx,.pptx,.zip" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="closeUpload()">Cancelar</button>
+        <button class="btn-confirm-modal" (click)="uploadDocument()" [disabled]="!selectedFile">Subir documento</button>
+      </div>
+    </div>
+  </div>
+}

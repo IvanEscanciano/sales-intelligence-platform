@@ -1,0 +1,15 @@
+from datetime import datetime
+
+# Formateo de entrada (EPICA 05)
+def prepare_input_for_orchestrator(data, trace_id):
+    return {
+        "metadata": {"trace_id": trace_id, "timestamp": datetime.utcnow().isoformat()},
+        "payload": {"user": data.user_id, "text": data.content.strip()}
+    }
+
+# Validación y limpieza de salida (EPICA 07)
+def process_output_response(raw_data):
+    text = raw_data.get("raw_text", "").strip()
+    if not text or "ERROR" in text.upper():
+        return "Lo siento, hubo un error técnico. Inténtalo de nuevo."
+    return text.capitalize()
